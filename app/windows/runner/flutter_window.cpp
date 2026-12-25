@@ -13,6 +13,7 @@
 #include "utils.h"
 #include "windows_clipboard.h"
 #include "windows_installer.h"
+#include "windows_screen_capture.h"
 
 namespace {
 
@@ -160,6 +161,10 @@ void FlutterWindow::CleanupBeforeEngineTeardown() {
     drop_target_ = nullptr;
   }
   tray_.Destroy();
+  if (screen_capture_) {
+    screen_capture_->Cancel();
+    screen_capture_.reset();
+  }
   pending_firewall_result_.reset();
   if (windows_channel_) {
     windows_channel_->SetMethodCallHandler(nullptr);
@@ -253,6 +258,8 @@ void FlutterWindow::HandleWindowsCall(
         flutter::EncodableValue(desktop_clipboard::HasClipboardAttachment()));
   } else if (method == "readClipboardAttachment") {
     HandleReadClipboardAttachment(args, std::move(result));
+  } else if (method == "captureRegion") {
+    HandleCaptureRegion(args, std::move(result));
   } else if (method == "setDropEnabled") {
     HandleSetDropEnabled(call.arguments(), std::move(result));
   } else if (method == "getAutoStart") {
@@ -497,6 +504,20 @@ void FlutterWindow::HandleReadClipboardAttachment(
     }
   }
   result->Success(flutter::EncodableValue(std::move(map)));
+}
+
+void FlutterWindow::HandleCaptureRegion(
+    const flutter::EncodableMap* args,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  std::wstring hint;
+  if (const auto* hint_utf8 = FindString(args, "hint")) {
+    Utf16FromUtf8(*hint_utf8, &hint);
+  }
+  if (!screen_capture_) {
+    screen_capture_ = std::make_unique<desktop_capture::ScreenRegionCapture>(
+        GetModuleHandleW(nullptr), GetHandle());
+  }
+  screen_capture_->Start(std::move(hint), std::move(result));
 }
 
 void FlutterWindow::HandleSetDropEnabled(

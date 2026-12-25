@@ -6817,6 +6817,24 @@ class L10nJa extends L10n {
   String get chatTakePhoto => '写真を撮る';
 
   @override
+  String get chatRegionCapture => '範囲をキャプチャ';
+
+  @override
+  String get chatRegionCaptureHint => 'ドラッグして範囲を選択 · Esc または右クリックでキャンセル';
+
+  @override
+  String get chatRegionCaptureTouchHint => 'ドラッグして範囲を選択 · 離すと完了';
+
+  @override
+  String get chatRegionCapturePermission => '画面をキャプチャできません。システム設定で画面収録を許可してください。';
+
+  @override
+  String get chatRegionCaptureFailed => '画面をキャプチャできませんでした。もう一度お試しください。';
+
+  @override
+  String get chatRegionCaptureUnavailable => 'このプラットフォームでは範囲キャプチャを利用できません。';
+
+  @override
   String get chatAddAttachment => '画像またはファイルを追加';
 
   @override
@@ -13239,6 +13257,19 @@ class L10nJa extends L10n {
   String get engineModelMaxOutput => '最大出力';
 
   @override
+  String get engineModelRequestSection => '接続とタイムアウト';
+
+  @override
+  String get engineModelRequestTimeout => 'リクエストタイムアウト（秒）';
+
+  @override
+  String get engineModelRequestTimeoutHint =>
+      '空欄の場合はチャネルの既定値に従います。読み込みの遅いローカルモデルでは値を大きくしてください。応答ヘッダーとストリームの待機時間の両方に適用され、早すぎる再試行を防ぎます。';
+
+  @override
+  String get engineModelRequestTimeoutInvalid => '0 より大きい秒数を入力してください（最大 2147483）';
+
+  @override
   String engineModelDefaultSize(String size) {
     return 'デフォルト $size';
   }
@@ -14612,6 +14643,9 @@ class L10nJa extends L10n {
 
   @override
   String get fileImageName => '画像';
+
+  @override
+  String get fileScreenshotName => 'スクリーンショット';
 
   @override
   String get fileSharedText => '共有テキスト.txt';

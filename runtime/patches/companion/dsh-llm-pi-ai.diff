@@ -340,3 +340,93 @@
 +							// Preserve usage chunks, then recheck acceptance of this prepared screen request.
 +							auxiliary?.guard();
  							exhausted = true;
+--- a/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js
++++ b/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js
+@@ -724,6 +724,7 @@
+ 	assertOfferedCompatFields(provider, "route", request.compat);
+ 	const seen = /* @__PURE__ */ new Set();
+ 	const configuredMaxTokens = /* @__PURE__ */ new Map();
++	const configuredModelTimeouts = /* @__PURE__ */ new Map();
+ 	const resolveEntry = (entry) => {
+ 		assertOfferedCompatFields(provider, `model "${entry.id}"`, entry.compat);
+ 		if (entry.id.length === 0) invalid(provider, "has a model with an empty id");
+@@ -742,6 +743,14 @@
+ 		const maxTokens = entry.maxTokens ?? base?.maxTokens ?? request.defaultMaxTokens;
+ 		if (!Number.isInteger(maxTokens) || maxTokens <= 0) invalid(provider, `model "${entry.id}" maxTokens must be a positive integer`);
+ 		if (entry.maxTokens !== void 0) configuredMaxTokens.set(entry.id, entry.maxTokens);
++		const timeoutMs = entry.timeoutMs;
++		if (timeoutMs !== void 0 && (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_TIMER_DELAY_MS)) invalid(provider, `model "${entry.id}" timeoutMs must be a positive integer no greater than ${MAX_TIMER_DELAY_MS}`);
++		const streamIdleTimeoutMs = entry.streamIdleTimeoutMs;
++		if (streamIdleTimeoutMs !== void 0 && (!Number.isFinite(streamIdleTimeoutMs) || streamIdleTimeoutMs <= 0 || streamIdleTimeoutMs > MAX_TIMER_DELAY_MS)) invalid(provider, `model "${entry.id}" streamIdleTimeoutMs must be a positive finite number no greater than ${MAX_TIMER_DELAY_MS}`);
++		if (timeoutMs !== void 0 || streamIdleTimeoutMs !== void 0) configuredModelTimeouts.set(entry.id, {
++			...timeoutMs === void 0 ? {} : { timeoutMs },
++			...streamIdleTimeoutMs === void 0 ? {} : { streamIdleTimeoutMs }
++		});
+ 		return {
+ 			...base,
+ 			id: entry.id,
+@@ -778,6 +787,7 @@
+ 	return {
+ 		models: serviceableModels,
+ 		configuredMaxTokens,
++		configuredModelTimeouts,
+ 		modelErrors
+ 	};
+ }
+@@ -1075,7 +1085,9 @@
+ 	maxTokens: z.number().step(1).min(1),
+ 	input: z.array(z.union(MODALITIES)),
+ 	reasoningEfforts: z.union([z.const(false), reasoningEfforts]),
+-	compat: compatProfile
++	compat: compatProfile,
++	timeoutMs: z.natural(),
++	streamIdleTimeoutMs: z.number().min(Number.MIN_VALUE).max(MAX_TIMER_DELAY_MS)
+ };
+ const modelProfile = z.object({
+ 	id: z.string().required(),
+@@ -1238,6 +1250,7 @@
+ 			...rest.headers === void 0 ? {} : { headers: { ...rest.headers } },
+ 			...rest.thinkingBudgets === void 0 ? {} : { thinkingBudgets: { ...rest.thinkingBudgets } },
+ 			configuredMaxTokens: catalog?.configuredMaxTokens ?? /* @__PURE__ */ new Map(),
++			configuredModelTimeouts: catalog?.configuredModelTimeouts ?? /* @__PURE__ */ new Map(),
+ 			modelErrors: catalog?.modelErrors ?? /* @__PURE__ */ new Map(),
+ 			...piProvider === void 0 ? {} : { piProvider },
+ 			...catalogError === void 0 ? {} : { catalogError }
+@@ -2234,7 +2247,7 @@
+ 	}
+ };
+ /** Copy profile stream knobs into pi-ai's common option vocabulary. */
+-function profileOptions(profile, reasoning, apiKey) {
++function profileOptions(profile, reasoning, apiKey, timeoutMs = profile.timeoutMs) {
+ 	const enabledReasoning = reasoning === "off" ? void 0 : reasoning;
+ 	return {
+ 		...apiKey === void 0 ? {} : { apiKey },
+@@ -2242,7 +2255,7 @@
+ 		...profile.thinkingBudgets === void 0 ? {} : { thinkingBudgets: profile.thinkingBudgets },
+ 		...profile.cacheRetention === void 0 ? {} : { cacheRetention: profile.cacheRetention },
+ 		...profile.transport === void 0 ? {} : { transport: profile.transport },
+-		...profile.timeoutMs === void 0 ? {} : { timeoutMs: profile.timeoutMs },
++		...timeoutMs === void 0 ? {} : { timeoutMs },
+ 		...profile.websocketConnectTimeoutMs === void 0 ? {} : { websocketConnectTimeoutMs: profile.websocketConnectTimeoutMs },
+ 		maxRetries: 0
+ 	};
+@@ -2651,7 +2664,9 @@
+ 			const apiKey = await this.config.resolveApiKey(options.provider, profile);
+ 			const consumer = new AbortController();
+ 			const upstream = options.signal === void 0 ? consumer.signal : AbortSignal.any([options.signal, consumer.signal]);
+-			const streamIdleTimeoutMs = profile.streamIdleTimeoutMs;
++			const modelTimeouts = profile.configuredModelTimeouts?.get(options.model);
++			const streamIdleTimeoutMs = modelTimeouts?.streamIdleTimeoutMs ?? profile.streamIdleTimeoutMs;
++			const timeoutMs = modelTimeouts?.timeoutMs ?? profile.timeoutMs;
+ 			const watchdog = __addDisposableResource(env_1, idleWatchdog(upstream, streamIdleTimeoutMs, "LLM_STREAM_IDLE_TIMEOUT"), false);
+ 			try {
+ 				const containsImage = options.messages.some((message) => contentHasImage(message.content));
+@@ -2698,7 +2713,7 @@
+ 				};
+ 				let lastResponse;
+ 				const begin = () => snapshot.models.streamSimple(model, context, {
+-					...profileOptions(profile, reasoning, apiKey),
++					...profileOptions(profile, reasoning, apiKey, timeoutMs),
+ 					onProviderStreamEvent: observe,
+ 					...model.api === "anthropic-messages" ? { fetch: companionAnthropicFetch }
+ 						: auxiliary === void 0 ? {} : { fetch: (input, init) => companionScreenFetch(auxiliary, input, init) },

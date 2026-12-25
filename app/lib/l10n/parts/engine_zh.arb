@@ -695,6 +695,10 @@
   "engineModelContextLength": "上下文长度",
   "engineModelContextOverrideHint": "留空则用渠道默认值；调大后引擎按新值计算上下文占用与压缩。",
   "engineModelMaxOutput": "最大输出",
+  "engineModelRequestSection": "连接与超时",
+  "engineModelRequestTimeout": "请求超时（秒）",
+  "engineModelRequestTimeoutHint": "留空跟随渠道默认。本地模型加载较慢时可调大；该超时同时用于等待响应头和流式输出，避免过早重试。",
+  "engineModelRequestTimeoutInvalid": "请输入大于 0 的秒数（最多 2147483）",
   "engineModelDefaultSize": "默认 {size}",
   "@engineModelDefaultSize": {
     "placeholders": {

@@ -137,6 +137,7 @@ import 'widgets/notice_row.dart';
 import 'widgets/permission_pill.dart';
 import 'widgets/plus_panel.dart';
 import 'widgets/quote_chip.dart';
+import 'widgets/region_capture.dart';
 import 'widgets/send_mode.dart';
 import 'widgets/read_only_bar.dart';
 import 'widgets/phone_skill_banner.dart';
@@ -1289,6 +1290,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         return;
       }
       final source = choice.source;
+      if (source == AttachSource.screenshot) {
+        final draft = await captureRegionDraft(ref, ownsDraft: ownsDraft, onError: _toast);
+        if (draft != null && ownsDraft()) {
+          Feel.tick();
+          _addDrafts([draft]);
+        }
+        return;
+      }
       final picker = ref.read(attachmentPickerProvider);
       final PickedAttachments picked;
       try {
@@ -1296,6 +1305,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
           AttachSource.gallery => PickedAttachments(await picker.pickImages(limit: room)),
           AttachSource.camera => PickedAttachments([?await picker.takePhoto()]),
           AttachSource.files => await picker.pickFiles(limit: room, heldBytes: totalAttachmentBytes(_drafts)),
+          AttachSource.screenshot => throw StateError('region capture is handled above'),
         };
       } on PlatformException catch (e) {
         if (!ownsDraft()) return;

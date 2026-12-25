@@ -432,6 +432,12 @@
   "chatInterrupted": "已中断",
   "chatGallery": "相册",
   "chatTakePhoto": "拍照",
+  "chatRegionCapture": "区域截图",
+  "chatRegionCaptureHint": "拖拽选择截图区域 · Esc 或右键取消",
+  "chatRegionCaptureTouchHint": "拖拽选择截图区域 · 松开即完成",
+  "chatRegionCapturePermission": "无法截图，请在系统设置中允许屏幕录制",
+  "chatRegionCaptureFailed": "截图失败，请重试",
+  "chatRegionCaptureUnavailable": "当前平台暂不支持区域截图",
   "chatAddAttachment": "添加图片或文件",
   "chatRemoveAttachment": "移除「{name}」",
   "@chatRemoveAttachment": {

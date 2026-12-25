@@ -1,5 +1,6 @@
 {
   "fileImageName": "이미지",
+  "fileScreenshotName": "스크린샷",
   "fileSharedText": "공유된 텍스트.txt",
   "fileChatFallback": "채팅",
   "fileUploadToHost": "컴퓨터로 파일 전송",

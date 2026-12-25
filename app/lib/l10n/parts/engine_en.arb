@@ -357,6 +357,10 @@
   "engineModelContextLength": "Context length",
   "engineModelContextOverrideHint": "Leave blank for the catalog default. Increasing it raises the limit for context usage and compaction.",
   "engineModelMaxOutput": "Max output",
+  "engineModelRequestSection": "Connection & timeout",
+  "engineModelRequestTimeout": "Request timeout (seconds)",
+  "engineModelRequestTimeoutHint": "Leave empty to follow the channel default. Raise it for slow-loading local models; it covers response headers and stream idle time to avoid premature retries.",
+  "engineModelRequestTimeoutInvalid": "Enter a positive number of seconds (up to 2147483)",
   "engineModelDefaultSize": "Default {size}",
   "@engineModelDefaultSize": {
     "placeholders": {

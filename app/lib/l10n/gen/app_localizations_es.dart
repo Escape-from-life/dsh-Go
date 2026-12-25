@@ -7199,6 +7199,25 @@ class L10nEs extends L10n {
   String get chatTakePhoto => 'Tomar foto';
 
   @override
+  String get chatRegionCapture => 'Capturar región';
+
+  @override
+  String get chatRegionCaptureHint => 'Arrastra para elegir una región · Esc o clic derecho para cancelar';
+
+  @override
+  String get chatRegionCaptureTouchHint => 'Arrastra para elegir una región · Suelta para terminar';
+
+  @override
+  String get chatRegionCapturePermission =>
+      'No se pudo capturar la pantalla. Permite la grabación de pantalla en Ajustes del sistema.';
+
+  @override
+  String get chatRegionCaptureFailed => 'No se pudo capturar la pantalla. Inténtalo de nuevo.';
+
+  @override
+  String get chatRegionCaptureUnavailable => 'La captura de región no está disponible en esta plataforma.';
+
+  @override
   String get chatAddAttachment => 'Añadir imagen o archivo';
 
   @override
@@ -13989,6 +14008,19 @@ class L10nEs extends L10n {
   String get engineModelMaxOutput => 'Salida máxima';
 
   @override
+  String get engineModelRequestSection => 'Conexión y tiempo de espera';
+
+  @override
+  String get engineModelRequestTimeout => 'Tiempo de espera de la solicitud (segundos)';
+
+  @override
+  String get engineModelRequestTimeoutHint =>
+      'Déjalo vacío para usar el valor predeterminado del canal. Auméntalo para modelos locales lentos; se aplica a las cabeceras de respuesta y al tiempo de inactividad del streaming para evitar reintentos prematuros.';
+
+  @override
+  String get engineModelRequestTimeoutInvalid => 'Introduce un número positivo de segundos (máximo 2147483)';
+
+  @override
   String engineModelDefaultSize(String size) {
     return 'Por defecto $size';
   }
@@ -15433,6 +15465,9 @@ class L10nEs extends L10n {
 
   @override
   String get fileImageName => 'imagen';
+
+  @override
+  String get fileScreenshotName => 'captura';
 
   @override
   String get fileSharedText => 'Texto compartido.txt';

@@ -7120,6 +7120,24 @@ class L10nEn extends L10n {
   String get chatTakePhoto => 'Take photo';
 
   @override
+  String get chatRegionCapture => 'Capture region';
+
+  @override
+  String get chatRegionCaptureHint => 'Drag to capture a region · Esc or right-click to cancel';
+
+  @override
+  String get chatRegionCaptureTouchHint => 'Drag to capture a region · Release to finish';
+
+  @override
+  String get chatRegionCapturePermission => 'Couldn’t capture the screen. Allow screen recording in System Settings.';
+
+  @override
+  String get chatRegionCaptureFailed => 'Couldn’t capture the screen. Try again.';
+
+  @override
+  String get chatRegionCaptureUnavailable => 'Region capture isn’t available on this platform.';
+
+  @override
   String get chatAddAttachment => 'Add image or file';
 
   @override
@@ -13831,6 +13849,19 @@ class L10nEn extends L10n {
   String get engineModelMaxOutput => 'Max output';
 
   @override
+  String get engineModelRequestSection => 'Connection & timeout';
+
+  @override
+  String get engineModelRequestTimeout => 'Request timeout (seconds)';
+
+  @override
+  String get engineModelRequestTimeoutHint =>
+      'Leave empty to follow the channel default. Raise it for slow-loading local models; it covers response headers and stream idle time to avoid premature retries.';
+
+  @override
+  String get engineModelRequestTimeoutInvalid => 'Enter a positive number of seconds (up to 2147483)';
+
+  @override
   String engineModelDefaultSize(String size) {
     return 'Default $size';
   }
@@ -15271,6 +15302,9 @@ class L10nEn extends L10n {
 
   @override
   String get fileImageName => 'image';
+
+  @override
+  String get fileScreenshotName => 'screenshot';
 
   @override
   String get fileSharedText => 'Shared text.txt';

@@ -4230,6 +4230,12 @@
   "chatInterrupted": "已中断",
   "chatGallery": "相册",
   "chatTakePhoto": "拍照",
+  "chatRegionCapture": "区域截图",
+  "chatRegionCaptureHint": "拖拽选择截图区域 · Esc 或右键取消",
+  "chatRegionCaptureTouchHint": "拖拽选择截图区域 · 松开即完成",
+  "chatRegionCapturePermission": "无法截图，请在系统设置中允许屏幕录制",
+  "chatRegionCaptureFailed": "截图失败，请重试",
+  "chatRegionCaptureUnavailable": "当前平台暂不支持区域截图",
   "chatAddAttachment": "添加图片或文件",
   "chatRemoveAttachment": "移除「{name}」",
   "@chatRemoveAttachment": {
@@ -7982,6 +7988,10 @@
   "engineModelContextLength": "上下文长度",
   "engineModelContextOverrideHint": "留空则用渠道默认值；调大后引擎按新值计算上下文占用与压缩。",
   "engineModelMaxOutput": "最大输出",
+  "engineModelRequestSection": "连接与超时",
+  "engineModelRequestTimeout": "请求超时（秒）",
+  "engineModelRequestTimeoutHint": "留空跟随渠道默认。本地模型加载较慢时可调大；该超时同时用于等待响应头和流式输出，避免过早重试。",
+  "engineModelRequestTimeoutInvalid": "请输入大于 0 的秒数（最多 2147483）",
   "engineModelDefaultSize": "默认 {size}",
   "@engineModelDefaultSize": {
     "placeholders": {
@@ -8936,6 +8946,7 @@
   "searchKwFeelSounds": "声音,音效,提示音,完成提示,静音,音量,媒体音量,铃声,sound",
   "searchKwFeelLaunchSound": "启动音,开机音,启动音效,启动动画,开屏,launch sound",
   "fileImageName": "图片",
+  "fileScreenshotName": "截图",
   "fileSharedText": "分享的文字.txt",
   "fileChatFallback": "对话",
   "fileUploadToHost": "传文件到电脑",

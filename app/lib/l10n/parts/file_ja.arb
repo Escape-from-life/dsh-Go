@@ -1,5 +1,6 @@
 {
   "fileImageName": "画像",
+  "fileScreenshotName": "スクリーンショット",
   "fileSharedText": "共有テキスト.txt",
   "fileChatFallback": "チャット",
   "fileUploadToHost": "PCにファイルを送信",

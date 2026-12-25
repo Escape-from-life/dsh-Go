@@ -6807,6 +6807,24 @@ class L10nZh extends L10n {
   String get chatTakePhoto => '拍照';
 
   @override
+  String get chatRegionCapture => '区域截图';
+
+  @override
+  String get chatRegionCaptureHint => '拖拽选择截图区域 · Esc 或右键取消';
+
+  @override
+  String get chatRegionCaptureTouchHint => '拖拽选择截图区域 · 松开即完成';
+
+  @override
+  String get chatRegionCapturePermission => '无法截图，请在系统设置中允许屏幕录制';
+
+  @override
+  String get chatRegionCaptureFailed => '截图失败，请重试';
+
+  @override
+  String get chatRegionCaptureUnavailable => '当前平台暂不支持区域截图';
+
+  @override
   String get chatAddAttachment => '添加图片或文件';
 
   @override
@@ -13211,6 +13229,18 @@ class L10nZh extends L10n {
   String get engineModelMaxOutput => '最大输出';
 
   @override
+  String get engineModelRequestSection => '连接与超时';
+
+  @override
+  String get engineModelRequestTimeout => '请求超时（秒）';
+
+  @override
+  String get engineModelRequestTimeoutHint => '留空跟随渠道默认。本地模型加载较慢时可调大；该超时同时用于等待响应头和流式输出，避免过早重试。';
+
+  @override
+  String get engineModelRequestTimeoutInvalid => '请输入大于 0 的秒数（最多 2147483）';
+
+  @override
   String engineModelDefaultSize(String size) {
     return '默认 $size';
   }
@@ -14583,6 +14613,9 @@ class L10nZh extends L10n {
 
   @override
   String get fileImageName => '图片';
+
+  @override
+  String get fileScreenshotName => '截图';
 
   @override
   String get fileSharedText => '分享的文字.txt';

@@ -309,6 +309,19 @@
             android:name=".phone.skydive.SkydiveProjectionService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
+        <activity
+            android:name=".regioncapture.RegionCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:resizeableActivity="false"
+            android:taskAffinity=""
+            android:theme="@style/RegionCaptureTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|layoutDirection|fontScale|screenLayout|density|uiMode" />
+        <service
+            android:name=".regioncapture.RegionCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
         <service
             android:name=".tile.NewChatTileService"
             android:exported="true"

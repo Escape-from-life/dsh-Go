@@ -6833,6 +6833,24 @@ class L10nKo extends L10n {
   String get chatTakePhoto => '사진 촬영';
 
   @override
+  String get chatRegionCapture => '영역 캡처';
+
+  @override
+  String get chatRegionCaptureHint => '드래그하여 영역 선택 · Esc 또는 오른쪽 클릭으로 취소';
+
+  @override
+  String get chatRegionCaptureTouchHint => '드래그하여 영역 선택 · 손을 떼면 완료';
+
+  @override
+  String get chatRegionCapturePermission => '화면을 캡처하지 못했습니다. 시스템 설정에서 화면 기록을 허용하세요.';
+
+  @override
+  String get chatRegionCaptureFailed => '화면을 캡처하지 못했습니다. 다시 시도하세요.';
+
+  @override
+  String get chatRegionCaptureUnavailable => '이 플랫폼에서는 영역 캡처를 사용할 수 없습니다.';
+
+  @override
   String get chatAddAttachment => '이미지 또는 파일 추가';
 
   @override
@@ -13266,6 +13284,19 @@ class L10nKo extends L10n {
   String get engineModelMaxOutput => '최대 출력';
 
   @override
+  String get engineModelRequestSection => '연결 및 시간 초과';
+
+  @override
+  String get engineModelRequestTimeout => '요청 시간 초과(초)';
+
+  @override
+  String get engineModelRequestTimeoutHint =>
+      '비워 두면 채널 기본값을 따릅니다. 로컬 모델 로딩이 느리면 값을 늘리세요. 응답 헤더와 스트림 대기 시간에 함께 적용되어 너무 빠른 재시도를 방지합니다.';
+
+  @override
+  String get engineModelRequestTimeoutInvalid => '0보다 큰 초를 입력하세요(최대 2147483)';
+
+  @override
   String engineModelDefaultSize(String size) {
     return '기본 $size';
   }
@@ -14640,6 +14671,9 @@ class L10nKo extends L10n {
 
   @override
   String get fileImageName => '이미지';
+
+  @override
+  String get fileScreenshotName => '스크린샷';
 
   @override
   String get fileSharedText => '공유된 텍스트.txt';

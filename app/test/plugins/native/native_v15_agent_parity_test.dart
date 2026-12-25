@@ -13,6 +13,7 @@ import 'dart:typed_data';
 
 import 'package:dsh_app/desktop/dsh_presence.dart';
 import 'package:dsh_app/desktop/platform.dart';
+import 'package:dsh_app/desktop/region_capture.dart';
 import 'package:dsh_app/plugins/native/native_capabilities.dart';
 import 'package:dsh_app/plugins/native/native_model.dart';
 import 'package:dsh_app/plugins/native/native_state.dart';
@@ -46,6 +47,7 @@ import 'package:dsh_app/ui/plugins/native/native_fence_block.dart';
 import 'package:dsh_app/ui/plugins/native/native_taps.dart';
 import 'package:dsh_app/ui/session/agent_conversation_panel.dart';
 import 'package:dsh_app/ui/terminal/terminal_page.dart';
+import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_app/ui_config/ui_config.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -191,6 +193,14 @@ class _ScriptedAgentChat extends AgentChatController {
     sentMessages.add((text: text, images: images.length));
     return true;
   }
+}
+
+class _FakeRegionCapture implements RegionCapture {
+  @override
+  bool get supported => true;
+
+  @override
+  Future<Uint8List?> capture({String? hint}) async => Uint8List.fromList(tinyPng);
 }
 
 Map<String, Object?> _pluginJson(
@@ -432,6 +442,43 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     clearNativeFenceCache();
+  });
+
+  testWidgets('external agent composer captures a region into its pending image tray and sends it', (
+    tester,
+  ) async {
+    debugDesktop = true;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 700);
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewPadding = FakeViewPadding.zero;
+    addTearDown(() {
+      tester.view.reset();
+      debugDesktop = false;
+    });
+    final chat = _ScriptedAgentChat(_agentView('claude'));
+    await tester.pumpWidget(
+      testApp(
+        const AgentChatScreen(),
+        overrides: [
+          ..._agentOverrides(chat: chat, backendId: 'claude'),
+          regionCaptureProvider.overrideWithValue(_FakeRegionCapture()),
+        ],
+      ),
+    );
+    await pumpFrames(tester);
+
+    await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('区域截图'));
+    await pumpFrames(tester);
+    expect(find.byType(ComposerTray), findsOneWidget);
+    expect(find.bySemanticsLabel('移除「截图.png」'), findsOneWidget);
+
+    await tester.tap(find.byIcon(AppIcons.send));
+    await pumpFrames(tester);
+    expect(chat.sentMessages, hasLength(1));
+    expect(chat.sentMessages.single.images, 1);
   });
 
   group('Backend filtering across Claude, Codex, and ACP', () {

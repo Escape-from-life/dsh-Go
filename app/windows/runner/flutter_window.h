@@ -15,6 +15,10 @@
 #include "windows_drop.h"
 #include "windows_tray.h"
 
+namespace desktop_capture {
+class ScreenRegionCapture;
+}
+
 // A window that hosts a Flutter view plus Windows-native desktop channels
 // (firewall elevation, system tray, and ANGLE render-mode controls).
 class FlutterWindow : public Win32Window {
@@ -58,6 +62,9 @@ class FlutterWindow : public Win32Window {
   void HandleReadClipboardAttachment(
       const flutter::EncodableMap* args,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  void HandleCaptureRegion(
+      const flutter::EncodableMap* args,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
   void HandleSetDropEnabled(
       const flutter::EncodableValue* args,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
@@ -87,6 +94,7 @@ class FlutterWindow : public Win32Window {
       windows_channel_;
   WindowsTray tray_;
   WindowsDropTarget* drop_target_ = nullptr;
+  std::unique_ptr<desktop_capture::ScreenRegionCapture> screen_capture_;
   std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
       pending_firewall_result_;
   std::shared_ptr<std::atomic<bool>> alive_ =

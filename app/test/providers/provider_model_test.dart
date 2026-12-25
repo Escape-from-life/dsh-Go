@@ -318,6 +318,60 @@ void main() {
       expect(opener.result!.contextWindow, 1500000);
     });
 
+    testWidgets('request timeout is prefilled in seconds and written to both timeout fields', (tester) async {
+      const local = ProviderModelSpec(
+        id: 'local-slow',
+        extra: {
+          'timeoutMs': 600000,
+          'streamIdleTimeoutMs': 600000,
+          'reasoningEfforts': {'off': null, 'high': 'high'},
+        },
+      );
+      final opener = await _open(tester, local);
+      expect(_text(tester, _field('请求超时（秒）')), '600');
+      await tester.enterText(_field('请求超时（秒）'), '1800');
+      await tester.pump();
+      await _tap(tester, find.text('完成'));
+      expect(opener.returned, isTrue);
+      expect(opener.result!.requestTimeoutMs, 1800000);
+      expect(opener.result!.toJson(), {
+        'reasoningEfforts': {'off': null, 'high': 'high'},
+        'timeoutMs': 1800000,
+        'streamIdleTimeoutMs': 1800000,
+        'id': 'local-slow',
+      });
+    });
+
+    testWidgets('clearing request timeout removes both timeout fields', (tester) async {
+      const local = ProviderModelSpec(
+        id: 'local-slow',
+        extra: {
+          'timeoutMs': 1200000,
+          'streamIdleTimeoutMs': 1200000,
+        },
+      );
+      final opener = await _open(tester, local);
+      await tester.enterText(_field('请求超时（秒）'), '');
+      await tester.pump();
+      await _tap(tester, find.text('完成'));
+      expect(opener.result!.requestTimeoutMs, isNull);
+      expect(opener.result!.toJson().containsKey('timeoutMs'), isFalse);
+      expect(opener.result!.toJson().containsKey('streamIdleTimeoutMs'), isFalse);
+    });
+
+    testWidgets('invalid request timeout stays on the page and is not written', (tester) async {
+      final opener = await _open(tester, _qwen);
+      await tester.enterText(_field('请求超时（秒）'), '0');
+      await tester.pump();
+      await _tap(tester, find.text('完成'));
+      expect(find.text('请输入大于 0 的秒数（最多 2147483）'), findsOneWidget);
+      expect(opener.returned, isFalse);
+      await tester.enterText(_field('请求超时（秒）'), '45.5');
+      await tester.pump();
+      await _tap(tester, find.text('完成'));
+      expect(opener.result!.requestTimeoutMs, 45500);
+    });
+
     testWidgets('leaving with edits asks first', (tester) async {
       final opener = await _open(tester, _qwen);
       await _tap(tester, find.text('文本和图片'));
@@ -334,7 +388,7 @@ void main() {
       Rect card(Finder inside) => tester.getRect(find.ancestor(of: inside, matching: find.byType(GlassSurface)).first);
 
       // Every label of the page: same style, same distance from its card.
-      const labels = ['名称', '上下文长度', '最大输出', '输入类型', '思考', '可选档位'];
+      const labels = ['名称', '上下文长度', '最大输出', '请求超时（秒）', '输入类型', '思考', '可选档位'];
       final style = tester.widget<Text>(find.text('名称')).style;
       for (final label in labels) {
         final text = find.text(label);
@@ -351,6 +405,7 @@ void main() {
         _field('名称'),
         _field('上下文长度'),
         _field('最大输出'),
+        _field('请求超时（秒）'),
         find.byType(SegmentedPill<bool>),
         for (final row in ['低', '最高']) _level(row),
       ];

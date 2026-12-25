@@ -8,9 +8,11 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../desktop/region_capture.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/attachments.dart';
+import '../chat/widgets/region_capture.dart';
 import '../common/app_sheet.dart';
 import '../common/expand_reveal.dart';
 import '../common/pressable.dart';
@@ -50,6 +52,8 @@ String hiveFileSize(int bytes) =>
   return (ok: ok, problem: problem);
 }
 
+enum _HiveAttachPick { images, files, screenshot }
+
 /// The + key: asks for pictures or files and hands over what fits [limits]; what does not
 /// is said in a line.
 class HiveAttachKey extends ConsumerWidget {
@@ -69,7 +73,8 @@ class HiveAttachKey extends ConsumerWidget {
       messenger?.showSnackBar(SnackBar(content: Text(l10n.hiveFilesTooMany(limits.maxFiles))));
       return;
     }
-    final images = await showAppSheet<bool>(
+    final canCapture = ref.read(regionCaptureProvider).supported;
+    final pick = await showAppSheet<_HiveAttachPick>(
       context,
       builder: (context) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -77,22 +82,44 @@ class HiveAttachKey extends ConsumerWidget {
           ListTile(
             leading: const Icon(AppIcons.image),
             title: Text(l10n.hiveFilesPictures),
-            onTap: () => Navigator.of(context).pop(true),
+            onTap: () => Navigator.of(context).pop(_HiveAttachPick.images),
           ),
           ListTile(
             leading: const Icon(AppIcons.file),
             title: Text(l10n.hiveFilesFiles),
-            onTap: () => Navigator.of(context).pop(false),
+            onTap: () => Navigator.of(context).pop(_HiveAttachPick.files),
           ),
+          if (canCapture)
+            ListTile(
+              leading: const Icon(AppIcons.regionCapture),
+              title: Text(l10n.chatRegionCapture),
+              onTap: () => Navigator.of(context).pop(_HiveAttachPick.screenshot),
+            ),
           const SizedBox(height: 8),
         ],
       ),
     );
-    if (!context.mounted || images == null) return;
+    if (!context.mounted || pick == null) return;
+    if (pick == _HiveAttachPick.screenshot) {
+      final draft = await captureRegionDraft(
+        ref,
+        ownsDraft: () => context.mounted,
+        onError: (message) {
+          if (context.mounted) messenger?.showSnackBar(SnackBar(content: Text(message)));
+        },
+      );
+      if (!context.mounted || draft == null) return;
+      final (:ok, :problem) = admitHiveDrafts(limits, held, [draft]);
+      if (problem != null) {
+        messenger?.showSnackBar(SnackBar(content: Text(problem)));
+      }
+      if (ok.isNotEmpty) onPicked(ok);
+      return;
+    }
     final picker = ref.read(attachmentPickerProvider);
     final List<DraftAttachment> picked;
     try {
-      picked = images
+      picked = pick == _HiveAttachPick.images
           ? await picker.pickImages(limit: room)
           : (await picker.pickFiles(limit: room, heldBytes: totalAttachmentBytes(held))).attachments;
     } catch (_) {

@@ -53,7 +53,8 @@ final RegExp providerRoutePattern = RegExp(r'^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$');
 
 /// The credential reference the official page derives for [route]
 /// (`deriveKeyRef`): `custom-my-gw` → `CUSTOM_MY_GW_API_KEY`.
-String deriveProviderKeyRef(String route) => '${route.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]+'), '_')}_API_KEY';
+String deriveProviderKeyRef(String route) =>
+    '${route.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]+'), '_')}_API_KEY';
 
 /// Context window the adapter assumes for a model nothing sizes
 /// (`DEFAULT_CONTEXT_WINDOW`); a route may change it (`defaultContextWindow`).
@@ -66,7 +67,15 @@ const int piAiDefaultMaxTokens = 128000;
 /// Every thinking level a model entry may offer, in escalation order
 /// (`THINKING_LEVELS` of `dsh-llm-pi-ai`). They are also the effort ids the
 /// model catalog (`session/modelCatalog`) lists for such a model.
-const List<String> piAiThinkingLevels = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
+const List<String> piAiThinkingLevels = [
+  'off',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max',
+];
 
 /// One entry of a profile's `models` list. Fields this client does not model
 /// (`compat`, …) ride along in [extra] so an edit writes them back untouched;
@@ -98,12 +107,20 @@ class ProviderModelSpec {
       extra: {
         for (final entry in map.entries)
           if (!_modelFields.contains(entry.key))
-            entry.key: entry.key == 'reasoningEfforts' ? _knownReasoningEfforts(entry.value) : entry.value,
+            entry.key: entry.key == 'reasoningEfforts'
+                ? _knownReasoningEfforts(entry.value)
+                : entry.value,
       },
     );
   }
 
-  static const _modelFields = {'id', 'name', 'contextWindow', 'maxTokens', 'input'};
+  static const _modelFields = {
+    'id',
+    'name',
+    'contextWindow',
+    'maxTokens',
+    'input',
+  };
 
   /// [raw] as a `reasoningEfforts` map `llm-pi-ai` accepts: only the levels in
   /// [piAiThinkingLevels] survive. A route the Host reads back may carry a level
@@ -170,7 +187,9 @@ class ProviderModelSpec {
   /// Whether the model takes images, given the route's `defaultInput` for an
   /// entry that declares no input (absent and empty mean the same).
   bool acceptsImages({List<String> routeDefault = const ['text']}) =>
-      (input == null || input!.isEmpty ? routeDefault : input!).contains('image');
+      (input == null || input!.isEmpty ? routeDefault : input!).contains(
+        'image',
+      );
 
   /// This entry with [levels] as its `reasoningEfforts`, in escalation order.
   /// A level kept from before keeps its configured value; a new one sends
@@ -188,7 +207,9 @@ class ProviderModelSpec {
       next['reasoningEfforts'] = _knownReasoningEfforts(<String, String?>{
         for (final level in piAiThinkingLevels)
           if (wanted.contains(level))
-            level: before.containsKey(level) && (before[level] != null || level == 'off')
+            level:
+                before.containsKey(level) &&
+                    (before[level] != null || level == 'off')
                 ? before[level]
                 : (level == 'off' ? null : level),
       });
@@ -202,6 +223,21 @@ class ProviderModelSpec {
       extra: next,
     );
   }
+
+  /// Per-model request timeout in milliseconds, when this entry sets one.
+  int? get requestTimeoutMs => _requestTimeoutMsOf(extra);
+
+  /// Sets both the request timeout and the stream idle watchdog for this model.
+  /// Null clears both, returning to the channel's timeout.
+  ProviderModelSpec withRequestTimeoutMs(int? milliseconds) =>
+      ProviderModelSpec(
+        id: id,
+        name: name,
+        contextWindow: contextWindow,
+        maxTokens: maxTokens,
+        input: input,
+        extra: _withRequestTimeoutMs(extra, milliseconds),
+      );
 
   Map<String, Object?> toJson() => {
     ...extra,
@@ -223,7 +259,13 @@ class ProviderModelSpec {
 /// here; `compat` and `reasoningEfforts` ride along in [extra] so a write
 /// keeps what this client does not model.
 class ModelOverride {
-  const ModelOverride({this.name, this.contextWindow, this.maxTokens, this.input, this.extra = const {}});
+  const ModelOverride({
+    this.name,
+    this.contextWindow,
+    this.maxTokens,
+    this.input,
+    this.extra = const {},
+  });
 
   static ModelOverride? fromJson(Object? json) {
     final map = asMap(json);
@@ -260,7 +302,11 @@ class ModelOverride {
 
   /// Says nothing — the entry can go.
   bool get isEmpty =>
-      name == null && contextWindow == null && maxTokens == null && (input?.isEmpty ?? true) && extra.isEmpty;
+      name == null &&
+      contextWindow == null &&
+      maxTokens == null &&
+      (input?.isEmpty ?? true) &&
+      extra.isEmpty;
 
   /// This entry with its context length set — or cleared, back to the
   /// catalog's figure, when [value] is null.
@@ -272,6 +318,19 @@ class ModelOverride {
     extra: extra,
   );
 
+  /// Per-model request timeout in milliseconds, when this override sets one.
+  int? get requestTimeoutMs => _requestTimeoutMsOf(extra);
+
+  /// Sets both the request timeout and the stream idle watchdog for this model.
+  /// Null clears both, returning to the route's timeout.
+  ModelOverride withRequestTimeoutMs(int? milliseconds) => ModelOverride(
+    name: name,
+    contextWindow: contextWindow,
+    maxTokens: maxTokens,
+    input: input,
+    extra: _withRequestTimeoutMs(extra, milliseconds),
+  );
+
   Map<String, Object?> toJson() => {
     ...extra,
     if (name != null && name!.isNotEmpty) 'name': name,
@@ -279,6 +338,28 @@ class ModelOverride {
     'maxTokens': ?maxTokens,
     'input': ?input,
   };
+}
+
+int? _requestTimeoutMsOf(Map<String, Object?> extra) {
+  final streamIdle = extra['streamIdleTimeoutMs'];
+  if (streamIdle is num) return streamIdle.round();
+  final timeout = extra['timeoutMs'];
+  return timeout is num ? timeout.round() : null;
+}
+
+Map<String, Object?> _withRequestTimeoutMs(
+  Map<String, Object?> extra,
+  int? milliseconds,
+) {
+  final next = {...extra};
+  if (milliseconds == null) {
+    next.remove('timeoutMs');
+    next.remove('streamIdleTimeoutMs');
+  } else {
+    next['timeoutMs'] = milliseconds;
+    next['streamIdleTimeoutMs'] = milliseconds;
+  }
+  return next;
 }
 
 /// One provider profile, in an adapter dict or its own settings row.
@@ -311,7 +392,10 @@ class ProviderProfile {
       api: asString(map['api']),
       baseUrl: asString(map['baseURL']),
       apiKeyEnv: asString(map['apiKeyEnv']),
-      models: [for (final m in asListOrEmpty(map['models'])) ?ProviderModelSpec.fromJson(m)],
+      models: [
+        for (final m in asListOrEmpty(map['models']))
+          ?ProviderModelSpec.fromJson(m),
+      ],
       headers: {
         for (final entry in headers.entries)
           if (entry.value is String) entry.key: entry.value as String,
@@ -319,7 +403,9 @@ class ProviderProfile {
       modelOverrides: overrides,
       defaultContextWindow: asInt(map['defaultContextWindow']),
       defaultMaxTokens: asInt(map['defaultMaxTokens']),
-      defaultInput: asList(map['defaultInput'])?.whereType<String>().toList(growable: false),
+      defaultInput: asList(map['defaultInput'])
+          ?.whereType<String>()
+          .toList(growable: false),
     );
   }
 
@@ -349,24 +435,31 @@ class ProviderProfile {
 
   ProviderApi? get protocol => ProviderApi.fromWire(api);
 
-  String get label => (displayName == null || displayName!.trim().isEmpty) ? route : displayName!;
+  String get label => (displayName == null || displayName!.trim().isEmpty)
+      ? route
+      : displayName!;
 
   /// Endpoint, protocol and models are all declared here (the shape a route
   /// pi-ai ships nothing about must have), so a form can edit it whole.
-  bool get handDeclared => protocol != null && (baseUrl?.isNotEmpty ?? false) && models.isNotEmpty;
+  bool get handDeclared =>
+      protocol != null && (baseUrl?.isNotEmpty ?? false) && models.isNotEmpty;
 
   /// The whole profile, for a create. Edits go field by field
   /// ([ProvidersApi.updateProvider]) so fields this client does not model
   /// survive.
   Map<String, Object?> toJson() => {
-    if (displayName != null && displayName!.isNotEmpty) 'displayName': displayName,
+    if (displayName != null && displayName!.isNotEmpty)
+      'displayName': displayName,
     'api': ?api,
     'baseURL': ?baseUrl,
     'apiKeyEnv': ?apiKeyEnv,
     'models': [for (final m in models) m.toJson()],
     if (headers.isNotEmpty) 'headers': headers,
     if (modelOverrides.isNotEmpty)
-      'modelOverrides': {for (final entry in modelOverrides.entries) entry.key: entry.value.toJson()},
+      'modelOverrides': {
+        for (final entry in modelOverrides.entries)
+          entry.key: entry.value.toJson(),
+      },
     'defaultContextWindow': ?defaultContextWindow,
     'defaultMaxTokens': ?defaultMaxTokens,
     'defaultInput': ?defaultInput,
@@ -383,7 +476,10 @@ class ProviderSettings {
     this.baseRoutes = const {},
   });
 
-  factory ProviderSettings.fromSection(SettingsSection section, {ConfigurableProvider? target}) {
+  factory ProviderSettings.fromSection(
+    SettingsSection section, {
+    ConfigurableProvider? target,
+  }) {
     if (target != null) {
       final path = target._profilePath;
       final value = asMap(lookupPath(section.value, path).$2);
@@ -393,19 +489,27 @@ class ProviderSettings {
           path[0] == 'providers' &&
           path[1] == target.provider;
       return ProviderSettings(
-        profiles: [if (value != null) ProviderProfile.fromJson(target.provider, value)],
+        profiles: [
+          if (value != null) ProviderProfile.fromJson(target.provider, value),
+        ],
         revision: section.revision,
         writable: section.writable,
         // Only legacy dictionary entries use removeProvider; a row belongs to
         // its Loader entry even when its profile fields have user overrides.
-        userRoutes: {if (legacyEntry && lookupPath(section.user, path).$1) target.provider},
+        userRoutes: {
+          if (legacyEntry && lookupPath(section.user, path).$1) target.provider,
+        },
         baseRoutes: {if (lookupPath(section.base, path).$1) target.provider},
       );
     }
-    Set<String> routes(Map<String, Object?>? layer) => asMapOrEmpty(layer?['providers']).keys.toSet();
+    Set<String> routes(Map<String, Object?>? layer) =>
+        asMapOrEmpty(layer?['providers']).keys.toSet();
     final providers = asMapOrEmpty(section.value['providers']);
     return ProviderSettings(
-      profiles: [for (final entry in providers.entries) ProviderProfile.fromJson(entry.key, entry.value)],
+      profiles: [
+        for (final entry in providers.entries)
+          ProviderProfile.fromJson(entry.key, entry.value),
+      ],
       revision: section.revision,
       writable: section.writable,
       userRoutes: routes(section.user),
@@ -432,13 +536,20 @@ class ProviderSettings {
   }
 
   /// Deleting [route] actually removes it (the official page's `removable`).
-  bool removable(String route) => userRoutes.contains(route) && !baseRoutes.contains(route);
+  bool removable(String route) =>
+      userRoutes.contains(route) && !baseRoutes.contains(route);
 }
 
 /// One `llm/discoverModels` candidate: metadata the endpoint advertised, for
 /// the user to adopt. Nothing is stored.
 class DiscoveredModel {
-  const DiscoveredModel({required this.id, this.name, this.contextWindow, this.maxTokens, this.inputModalities});
+  const DiscoveredModel({
+    required this.id,
+    this.name,
+    this.contextWindow,
+    this.maxTokens,
+    this.inputModalities,
+  });
 
   static DiscoveredModel? fromJson(Object? json) {
     final map = asMap(json);
@@ -492,7 +603,9 @@ class ConfigurableProvider {
       provider: provider,
       displayName: asString(map['displayName']) ?? provider,
       settingsNs: asString(map['settingsNs']) ?? '',
-      settingsPath: asList(map['settingsPath']) == null ? null : asStringList(map['settingsPath']),
+      settingsPath: asList(map['settingsPath']) == null
+          ? null
+          : asStringList(map['settingsPath']),
       declared: asBool(map['declared']),
       defaultBaseUrl: asString(map['defaultBaseURL']),
       error: asString(map['error']),
@@ -509,8 +622,10 @@ class ConfigurableProvider {
   /// row; an absent address on an older Host uses the legacy adapter dict.
   bool get hasSettingsAddress => settingsNs.isNotEmpty && _hasSettingsPath;
 
-  String get _settingsNamespace => hasSettingsAddress ? settingsNs : piAiSettingsNs;
-  List<String> get _profilePath => hasSettingsAddress ? settingsPath : ['providers', provider];
+  String get _settingsNamespace =>
+      hasSettingsAddress ? settingsNs : piAiSettingsNs;
+  List<String> get _profilePath =>
+      hasSettingsAddress ? settingsPath : ['providers', provider];
 
   /// The adapter knows this route only because configuration declared it.
   final bool? declared;
@@ -525,10 +640,16 @@ extension ProvidersApi on DshClient {
   /// The legacy pi-ai section, or one current directory [target]'s profile.
   /// The returned revision and writability belong to that target's namespace.
   /// Null means its settings namespace is absent.
-  Future<ProviderSettings?> providerSettings({ConfigurableProvider? target}) async {
+  Future<ProviderSettings?> providerSettings({
+    ConfigurableProvider? target,
+  }) async {
     if (target != null) {
-      final section = (await describeSettings()).namespaces[target._settingsNamespace]?.section;
-      return section == null ? null : ProviderSettings.fromSection(section, target: target);
+      final section = (await describeSettings())
+          .namespaces[target._settingsNamespace]
+          ?.section;
+      return section == null
+          ? null
+          : ProviderSettings.fromSection(section, target: target);
     }
     final read = tryBackgroundListRead(BackgroundListKind.providerSettings);
     if (read != null) return (await read) as ProviderSettings?;
@@ -539,7 +660,10 @@ extension ProvidersApi on DshClient {
   /// Writes the whole [profile] at `providers.<route>` (create or replace).
   /// The Host validates a new or changed profile before persisting it: a
   /// route pi-ai does not ship needs `api`, `baseURL` and at least one model.
-  Future<ProviderSettings> saveProvider(ProviderProfile profile, {int? expectedRevision}) async {
+  Future<ProviderSettings> saveProvider(
+    ProviderProfile profile, {
+    int? expectedRevision,
+  }) async {
     _checkRoute(profile.route);
     final section = await mutateSettings(piAiSettingsNs, [
       SettingsOp.set(['providers', profile.route], profile.toJson()),
@@ -571,7 +695,8 @@ extension ProvidersApi on DshClient {
       if (api != null) SettingsOp.set(at('api'), api.wire),
       if (baseUrl != null) SettingsOp.set(at('baseURL'), baseUrl),
       if (apiKeyEnv != null) SettingsOp.set(at('apiKeyEnv'), apiKeyEnv),
-      if (models != null) SettingsOp.set(at('models'), [for (final m in models) m.toJson()]),
+      if (models != null)
+        SettingsOp.set(at('models'), [for (final m in models) m.toJson()]),
       if (headers != null) SettingsOp.set(at('headers'), headers),
     ];
     if (ops.isEmpty) throw ArgumentError('nothing to update');
@@ -597,11 +722,16 @@ extension ProvidersApi on DshClient {
   }) async {
     _checkRoute(route);
     final id = modelId.trim();
-    if (id.isEmpty) throw ArgumentError.value(modelId, 'modelId', 'must not be empty');
+    if (id.isEmpty)
+      throw ArgumentError.value(modelId, 'modelId', 'must not be empty');
     final path = target?._profilePath ?? ['providers', route];
-    final section = await mutateSettings(target?._settingsNamespace ?? piAiSettingsNs, [
-      SettingsOp.set([...path, 'modelOverrides', id], override.toJson()),
-    ], expectedRevision: expectedRevision);
+    final section = await mutateSettings(
+      target?._settingsNamespace ?? piAiSettingsNs,
+      [
+        SettingsOp.set([...path, 'modelOverrides', id], override.toJson()),
+      ],
+      expectedRevision: expectedRevision,
+    );
     return ProviderSettings.fromSection(section, target: target);
   }
 
@@ -621,15 +751,22 @@ extension ProvidersApi on DshClient {
       ...(target?._profilePath ?? ['providers', route]),
       'modelOverrides',
     ];
-    final section = await mutateSettings(target?._settingsNamespace ?? piAiSettingsNs, [
-      SettingsOp.unset(last ? path : [...path, modelId.trim()]),
-    ], expectedRevision: expectedRevision);
+    final section = await mutateSettings(
+      target?._settingsNamespace ?? piAiSettingsNs,
+      [
+        SettingsOp.unset(last ? path : [...path, modelId.trim()]),
+      ],
+      expectedRevision: expectedRevision,
+    );
     return ProviderSettings.fromSection(section, target: target);
   }
 
   /// Removes `providers.<route>`; the route unregisters on the next request.
   /// The credential it named stays (see [DshClient.clearProviderKey]).
-  Future<ProviderSettings> removeProvider(String route, {int? expectedRevision}) async {
+  Future<ProviderSettings> removeProvider(
+    String route, {
+    int? expectedRevision,
+  }) async {
     _checkRoute(route);
     final section = await mutateSettings(piAiSettingsNs, [
       SettingsOp.unset(['providers', route]),
@@ -658,7 +795,9 @@ extension ProvidersApi on DshClient {
     Map<String, String>? headers,
     Duration timeout = const Duration(seconds: 30),
   }) async {
-    final method = headers == null ? 'llm/discoverModels' : 'llm/discoverModelsWithHeaders';
+    final method = headers == null
+        ? 'llm/discoverModels'
+        : 'llm/discoverModelsWithHeaders';
     final value = await rpc.call(method, {
       'settingsNs': settingsNs,
       'request': {
@@ -668,7 +807,8 @@ extension ProvidersApi on DshClient {
         'apiKey': ?apiKey,
         if (headers != null)
           'headers': [
-            for (final entry in headers.entries) {'name': entry.key, 'value': entry.value},
+            for (final entry in headers.entries)
+              {'name': entry.key, 'value': entry.value},
           ],
       },
     }, timeout);
@@ -678,10 +818,15 @@ extension ProvidersApi on DshClient {
   /// `llm/listConfigurableProviders`: every declared provider, registered or
   /// dormant, with configuration diagnostics.
   Future<List<ConfigurableProvider>> listConfigurableProviders() async {
-    final read = tryBackgroundListRead(BackgroundListKind.configurableProviders);
+    final read = tryBackgroundListRead(
+      BackgroundListKind.configurableProviders,
+    );
     if (read != null) return (await read) as List<ConfigurableProvider>;
     return [
-      for (final p in asListOrEmpty(await rpc.call('llm/listConfigurableProviders'))) ?ConfigurableProvider.fromJson(p),
+      for (final p in asListOrEmpty(
+        await rpc.call('llm/listConfigurableProviders'),
+      ))
+        ?ConfigurableProvider.fromJson(p),
     ];
   }
 

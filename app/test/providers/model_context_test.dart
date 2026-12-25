@@ -27,6 +27,9 @@ const _catalog = ModelCatalog(
 );
 
 void main() {
+  const contextInput = ValueKey('modelContextInput');
+  const timeoutInput = ValueKey('modelTimeoutInput');
+
   /// The ChatGPT page on a fake engine whose route already has [overrides].
   Future<FakeProviderBackend> pumpPage(
     WidgetTester tester, {
@@ -72,7 +75,7 @@ void main() {
     await tester.tap(find.text('GPT-5.6 Sol'));
     await settle(tester);
     expect(find.byType(ModelContextPage), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '1.5M');
+    await tester.enterText(find.byKey(contextInput), '1.5M');
     await tester.pump();
     await tester.tap(find.text(appL10n.commonSave));
     await settle(tester);
@@ -87,9 +90,9 @@ void main() {
     final backend = await pumpPage(tester, overrides: const {'gpt-6.1-sol': ModelOverride(contextWindow: 1000000)});
     await tester.tap(find.text('GPT-6.1 Sol'));
     await settle(tester);
-    final field = tester.widget<TextField>(find.byType(TextField));
+    final field = tester.widget<TextField>(find.byKey(contextInput));
     expect(field.controller?.text, '1M', reason: 'the editor opens on the stored override');
-    await tester.enterText(find.byType(TextField), '');
+    await tester.enterText(find.byKey(contextInput), '');
     await tester.pump();
     await tester.tap(find.text(appL10n.commonSave));
     await settle(tester);
@@ -103,12 +106,47 @@ void main() {
     final backend = await pumpPage(tester);
     await tester.tap(find.text('GPT-5.6 Sol'));
     await settle(tester);
-    await tester.enterText(find.byType(TextField), '..');
+    await tester.enterText(find.byKey(contextInput), '..');
     await tester.pump();
     await tester.tap(find.text(appL10n.commonSave));
     await settle(tester);
     expect(find.byType(ModelContextPage), findsOneWidget, reason: 'stays open with the error');
     expect(find.text(appL10n.stateProviderTokenCountInvalid), findsOneWidget);
     expect(backend.calls.where((c) => c.$1 == 'setModelOverride'), isEmpty);
+  });
+
+  testWidgets('request timeout is edited per model and cleared without touching context', (tester) async {
+    final backend = await pumpPage(
+      tester,
+      overrides: const {
+        'gpt-6.1-sol': ModelOverride(
+          contextWindow: 1000000,
+          extra: {'timeoutMs': 600000, 'streamIdleTimeoutMs': 600000},
+        ),
+      },
+    );
+    await tester.tap(find.text('GPT-6.1 Sol'));
+    await settle(tester);
+    expect(tester.widget<TextField>(find.byKey(timeoutInput)).controller?.text, '600');
+    await tester.enterText(find.byKey(timeoutInput), '1800');
+    await tester.pump();
+    await tester.tap(find.text(appL10n.commonSave));
+    await settle(tester);
+    var call = backend.calls.lastWhere((c) => c.$1 == 'setModelOverride');
+    expect(call.$2['modelId'], 'gpt-6.1-sol');
+    expect(call.$2['override'], {
+      'contextWindow': 1000000,
+      'timeoutMs': 1800000,
+      'streamIdleTimeoutMs': 1800000,
+    });
+
+    await tester.tap(find.text('GPT-6.1 Sol'));
+    await settle(tester);
+    await tester.enterText(find.byKey(timeoutInput), '');
+    await tester.pump();
+    await tester.tap(find.text(appL10n.commonSave));
+    await settle(tester);
+    call = backend.calls.lastWhere((c) => c.$1 == 'setModelOverride');
+    expect(call.$2['override'], {'contextWindow': 1000000});
   });
 }

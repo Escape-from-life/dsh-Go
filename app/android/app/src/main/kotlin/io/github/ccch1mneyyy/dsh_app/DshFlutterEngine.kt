@@ -9,6 +9,7 @@ import io.github.ccch1mneyyy.dsh_app.files.FilesPlugin
 import io.github.ccch1mneyyy.dsh_app.links.LinksPlugin
 import io.github.ccch1mneyyy.dsh_app.notify.NotifyPlugin
 import io.github.ccch1mneyyy.dsh_app.phone.PhonePlugin
+import io.github.ccch1mneyyy.dsh_app.regioncapture.RegionCapturePlugin
 import io.github.ccch1mneyyy.dsh_app.remote.RemoteBackgroundService
 import io.github.ccch1mneyyy.dsh_app.runtime.RuntimePlugin
 import io.github.ccch1mneyyy.dsh_app.share.SharePlugin
@@ -31,6 +32,7 @@ object DshFlutterEngine {
             engine.plugins.add(PhonePlugin())
             engine.plugins.add(io.github.ccch1mneyyy.dsh_app.root.RootPlugin())
             engine.plugins.add(io.github.ccch1mneyyy.dsh_app.phone.skydive.SkydivePlugin())
+            engine.plugins.add(RegionCapturePlugin())
             engine.plugins.add(NotifyPlugin())
             engine.plugins.add(FilesPlugin())
             engine.plugins.add(LinksPlugin())

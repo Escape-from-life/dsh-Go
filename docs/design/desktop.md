@@ -131,6 +131,7 @@ DSH 是可选的：`GET /dsh-go/v1/dsh` 说它在不在；`POST {"action":"start
 - **右栏**：对话详情、群的看板。
 - **蜂巢宽屏**：左边群列表，中间蜂巢图，右边动态，一屏看全。
 - **鼠标和键盘**：悬停有反馈；右键等于长按；`Ctrl+K` 搜索、`Ctrl+N` 新对话、`Ctrl+1…4` 切换、`Ctrl+B` 左栏、`Ctrl+,` 设置、`Esc` 返回（macOS 上是 ⌘）；Enter 发送、Shift+Enter 换行。
+- **区域截图**：输入框的 ＋ 面板在 Windows 和 macOS 提供「区域截图」。Windows 由 runner 在全部显示器上绘制冻结桌面选区（拖拽选取，Esc / 右键取消，松手即裁切并编码 PNG）；macOS 调用系统 `screencapture -i`。图片直接进入待发送附件条，随普通图片附件一起发送，不写入磁盘草稿。
 - **首次打开**四步：扫描这台电脑（Agent 一个个亮起来，已登录、要登录、可安装）→ 偏好（主题实时预览、开机自启、关闭收进托盘；Windows 与 macOS 上还含自动更新开关）→ 扫码连手机（可跳过；Windows 上含可选防火墙放行卡）→ 开始。不要求先装 DSH 或填 Key。
 - **设备页**：左边二维码，右边分两组排布——上方为已连设备、双操作条（加入另一台电脑 / 添加 SSH 主机）与 SSH 主机卡片（支持免装 DSH 的仅 Agent 模式与 TOFU 门禁蜂巢开关），下方以「跨网连接」分区展示免登录自建中继卡片（开关、自建中继地址、只写访问令牌与独立部署说明）及可选 DSH Remote 卡片（服务器地址、OAuth / 手机 8 位扫码配对 / 邮箱密码与 2FA 登录、主机上线状态、同账号多主机一键加入蜂巢）；扫上的一刻二维码化成那台设备。
 
@@ -144,6 +145,7 @@ DSH 是可选的：`GET /dsh-go/v1/dsh` 说它在不在；`POST {"action":"start
 - **关窗与退出**（`AppDelegate.swift`、`window.dart`）：红色按钮和 ⌘W 只收起窗口，点程序坞、菜单栏图标或再次打开都能回来；在全屏里关窗先退出全屏，否则会留下一块黑屏。⌘Q、程序坞、菜单都走同一个 `DesktopWindow.quit()`，先停主机再退。注销、重启和关机直接放行：Flutter 总是先答「取消」再退，系统会当成 App 不同意而停下来。
 - **菜单栏**（`app/lib/desktop/macos_menu.dart`、`DesktopMenu.swift`）：整条由 Dart 按 App 的语言给出，切换语言时跟着换。新对话、搜索、设置、四个页面、侧栏、快捷键都在里面；剪切、拷贝这些交给系统，发给有焦点的一方。右上角的图标是单色模板图，点一下出菜单。
 - **附件**（`DesktopFiles.swift`）：⌘V 粘贴图片（TIFF 转 PNG）和访达里拷贝的文件，也能把文件拖进对话；剪贴板里同时有文字和图片时按文字粘贴。
+- **区域截图**：输入框 ＋ 面板的「区域截图」调用 `/usr/sbin/screencapture -i`，选区取消不产生附件；没有屏幕录制权限时提示到系统设置开启。选区 PNG 读入内存后立即删除临时文件。
 - **开机自启**：系统的登录项（`SMAppService`），由登录项打开时不弹窗口。用户在系统设置里关掉过的，App 打不开它，会带用户到那一页。
 - **密钥**：存登录钥匙串。插件默认用的「数据保护钥匙串」只收带描述文件签名的 App 的东西，其余一律报 -34018。
 - **打开文件**：App、脚本、安装包、描述文件和没有后缀的可执行文件只在访达里显示，不直接打开；没有后缀的可执行文件交给 `open` 会在终端里跑起来。
@@ -173,5 +175,6 @@ Linux 桌面端与 Windows 共用 `app/lib/desktop/`、独立 Agent 主机和 No
 - **剪贴板图片与文件粘贴附件**：普通纯文本粘贴正常工作；`DesktopClipboardReader`（粘贴剪贴板图片或复制的文件）只有 Windows 和 macOS 的原生实现（`dsh/desktop` 通道），Linux 请通过文件选择器添加附件。
 - **系统文件拖拽（Drag-and-Drop）**：`DesktopFileDrop` 依赖 Windows 和 macOS 的 `dsh/desktop` 拖拽回调，Linux 暂不支持从文件管理器拖入窗口添加附件。
 - **界面提示音**：`dsh/feel` 在 Windows 上通过 `winmm.dll`、在 macOS 上通过 `AVAudioPlayer` 播放 WAV；Linux 上 `probe` 返回 `{haptics: false, sounds: false}`，设置中的声音分区自动隐藏，无提示音。
+- **区域截图**：`dsh/desktop` 的 `captureRegion` 仅由 Windows runner 提供，Linux 的 ＋ 面板隐藏该入口。
 - **Windows 防火墙 UAC 提权**：仅 Windows 适用；Linux 上 `GET /dsh-go/v1/gateway` 返回 `firewall: null`，首次向导与设备页均不显示防火墙卡片（如本机启用了 ufw/firewalld，请按需放行局域网入站）。
 - **应用内自更新**：Linux 暂无应用内安装器，`appUpdateProvider` 中 `checkable` 为 `false`，首次向导第 2 步自动更新开关与第 4 步摘要均不展示该项；升级需下载新版便携包覆盖或从源码重新构建。

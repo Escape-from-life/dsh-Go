@@ -20,6 +20,7 @@ import '../common/smooth_size.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/theme.dart';
+import 'model_timeout_field.dart';
 import 'provider_model_page.dart' show CapsuleGrid, ChoiceCapsule, contextPresets;
 import 'provider_widgets.dart';
 
@@ -51,13 +52,17 @@ class ModelContextPage extends ConsumerStatefulWidget {
 class _ModelContextPageState extends ConsumerState<ModelContextPage> {
   late int? _context = widget.current?.contextWindow;
   late final _text = TextEditingController(text: _context == null ? '' : formatTokens(_context!));
+  late int? _timeoutMs = widget.current?.requestTimeoutMs;
+  late final _timeoutText = TextEditingController(text: formatModelTimeoutSeconds(_timeoutMs));
   String? _error;
+  String? _timeoutError;
   String? _formError;
   bool _saving = false;
 
   @override
   void dispose() {
     _text.dispose();
+    _timeoutText.dispose();
     super.dispose();
   }
 
@@ -65,6 +70,14 @@ class _ModelContextPageState extends ConsumerState<ModelContextPage> {
     setState(() {
       _context = parseTokenCount(raw);
       _error = raw.trim().isEmpty ? null : tokenCountError(raw);
+      _formError = null;
+    });
+  }
+
+  void _typedTimeout(String raw) {
+    setState(() {
+      _timeoutMs = parseModelTimeoutMs(raw);
+      _timeoutError = modelTimeoutError(raw);
       _formError = null;
     });
   }
@@ -87,10 +100,15 @@ class _ModelContextPageState extends ConsumerState<ModelContextPage> {
       setState(() => _error = appL10n.stateProviderTokenCountInvalid);
       return;
     }
+    if (modelTimeoutError(_timeoutText.text) != null) {
+      setState(() => _timeoutError = appL10n.engineModelRequestTimeoutInvalid);
+      return;
+    }
     final backend = ref.read(providerBackendProvider);
     if (backend == null) return;
     // 保留这条覆盖上的其他字段（名称、输出上限……），只改上下文长度。
-    final next = (widget.current ?? const ModelOverride()).withContextWindow(value);
+    var next = (widget.current ?? const ModelOverride()).withContextWindow(value);
+    if (_timeoutMs != widget.current?.requestTimeoutMs) next = next.withRequestTimeoutMs(_timeoutMs);
     final profile = ref.read(subscriptionProfileProvider(widget.subscription)).value;
     final last = (profile?.modelOverrides.length ?? 2) <= 1;
     setState(() {
@@ -148,6 +166,7 @@ class _ModelContextPageState extends ConsumerState<ModelContextPage> {
                         ],
                       ),
                       child: TextField(
+                        key: const ValueKey('modelContextInput'),
                         controller: _text,
                         enabled: !_saving,
                         autocorrect: false,
@@ -164,6 +183,23 @@ class _ModelContextPageState extends ConsumerState<ModelContextPage> {
                           error: _error == null ? null : const SizedBox.shrink(),
                         ),
                       ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            SettingsSection(
+              title: l10n.engineModelRequestSection,
+              children: [
+                FormFieldGroup(
+                  children: [
+                    ModelTimeoutField(
+                      fieldKey: const ValueKey('modelTimeoutInput'),
+                      controller: _timeoutText,
+                      error: _timeoutError,
+                      enabled: !_saving,
+                      onChanged: _typedTimeout,
+                      onSubmitted: (_) => _submit(),
                     ),
                   ],
                 ),

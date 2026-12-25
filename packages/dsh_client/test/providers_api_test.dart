@@ -117,6 +117,57 @@ void main() {
     });
   });
 
+  group('per-model request timeout', () {
+    test('ProviderModelSpec carries both timeout fields and keeps other extras', () {
+      const spec = ProviderModelSpec(
+        id: 'local-slow',
+        extra: {
+          'compat': {'supportsStore': true},
+        },
+      );
+      expect(spec.requestTimeoutMs, isNull);
+      final timed = spec.withRequestTimeoutMs(900000);
+      expect(timed.requestTimeoutMs, 900000);
+      expect(timed.toJson(), {
+        'compat': {'supportsStore': true},
+        'timeoutMs': 900000,
+        'streamIdleTimeoutMs': 900000,
+        'id': 'local-slow',
+      });
+      final back = jsonRoundTrip(timed);
+      expect(back.requestTimeoutMs, 900000);
+      expect(back.extra['compat'], {'supportsStore': true});
+      final cleared = back.withRequestTimeoutMs(null);
+      expect(cleared.requestTimeoutMs, isNull);
+      expect(cleared.toJson().containsKey('timeoutMs'), isFalse);
+      expect(cleared.toJson().containsKey('streamIdleTimeoutMs'), isFalse);
+    });
+
+    test('ModelOverride carries timers without dropping other fields', () {
+      final override = ModelOverride.fromJson({
+        'name': 'Slow local',
+        'contextWindow': 65536,
+        'timeoutMs': 600000,
+        'streamIdleTimeoutMs': 600000,
+        'compat': {'supportsStore': true},
+      })!;
+      expect(override.requestTimeoutMs, 600000);
+      final changed = override.withRequestTimeoutMs(1800000);
+      expect(changed.toJson(), {
+        'name': 'Slow local',
+        'contextWindow': 65536,
+        'compat': {'supportsStore': true},
+        'timeoutMs': 1800000,
+        'streamIdleTimeoutMs': 1800000,
+      });
+      expect(changed.withRequestTimeoutMs(null).toJson(), {
+        'name': 'Slow local',
+        'contextWindow': 65536,
+        'compat': {'supportsStore': true},
+      });
+    });
+  });
+
   group('read', () {
     test('providerSettings reads profiles, layers and writability', () async {
       host.handlers['settings/describe'] = (_) => ok({

@@ -1,5 +1,6 @@
 {
   "fileImageName": "image",
+  "fileScreenshotName": "screenshot",
   "fileSharedText": "Shared text.txt",
   "fileChatFallback": "chat",
   "fileUploadToHost": "Send files to the computer",

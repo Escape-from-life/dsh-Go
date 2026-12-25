@@ -184,6 +184,13 @@ DraftAttachment? keyboardPicture(KeyboardInsertedContent content) {
   return DraftAttachment.sniff('${appL10n.fileImageName}.$extension', data);
 }
 
+/// A desktop region capture as a draft image; null for empty or non-image bytes.
+DraftAttachment? screenshotDraft(Uint8List bytes) {
+  if (bytes.isEmpty) return null;
+  final draft = DraftAttachment.sniff('${appL10n.fileScreenshotName}.png', bytes);
+  return draft.isImage ? draft : null;
+}
+
 /// The system pickers behind the composer's ＋ menu. Tests swap in a fake.
 abstract class AttachmentPicker {
   Future<List<DraftAttachment>> pickImages({required int limit});

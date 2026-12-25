@@ -12499,6 +12499,42 @@ abstract class L10n {
   /// **'拍照'**
   String get chatTakePhoto;
 
+  /// No description provided for @chatRegionCapture.
+  ///
+  /// In zh, this message translates to:
+  /// **'区域截图'**
+  String get chatRegionCapture;
+
+  /// No description provided for @chatRegionCaptureHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖拽选择截图区域 · Esc 或右键取消'**
+  String get chatRegionCaptureHint;
+
+  /// No description provided for @chatRegionCaptureTouchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖拽选择截图区域 · 松开即完成'**
+  String get chatRegionCaptureTouchHint;
+
+  /// No description provided for @chatRegionCapturePermission.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法截图，请在系统设置中允许屏幕录制'**
+  String get chatRegionCapturePermission;
+
+  /// No description provided for @chatRegionCaptureFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图失败，请重试'**
+  String get chatRegionCaptureFailed;
+
+  /// No description provided for @chatRegionCaptureUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前平台暂不支持区域截图'**
+  String get chatRegionCaptureUnavailable;
+
   /// No description provided for @chatAddAttachment.
   ///
   /// In zh, this message translates to:
@@ -24377,6 +24413,30 @@ abstract class L10n {
   /// **'最大输出'**
   String get engineModelMaxOutput;
 
+  /// No description provided for @engineModelRequestSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接与超时'**
+  String get engineModelRequestSection;
+
+  /// No description provided for @engineModelRequestTimeout.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求超时（秒）'**
+  String get engineModelRequestTimeout;
+
+  /// No description provided for @engineModelRequestTimeoutHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空跟随渠道默认。本地模型加载较慢时可调大；该超时同时用于等待响应头和流式输出，避免过早重试。'**
+  String get engineModelRequestTimeoutHint;
+
+  /// No description provided for @engineModelRequestTimeoutInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入大于 0 的秒数（最多 2147483）'**
+  String get engineModelRequestTimeoutInvalid;
+
   /// No description provided for @engineModelDefaultSize.
   ///
   /// In zh, this message translates to:
@@ -26860,6 +26920,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'图片'**
   String get fileImageName;
+
+  /// No description provided for @fileScreenshotName.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图'**
+  String get fileScreenshotName;
 
   /// No description provided for @fileSharedText.
   ///

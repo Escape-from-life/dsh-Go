@@ -1,6 +1,6 @@
-// The composer's ＋ panel: the attachment tiles (相册 · 拍照 · 文件, and 生成 where the host can
-// generate), then what applies to this conversation (本对话: permissions and
-// plan mode) and, while phone control is on, how it confirms.
+// The composer's ＋ panel: the attachment tiles (相册 · 拍照 · 文件 · 区域截图, and 生成 where
+// the host can generate; four to a row), then what applies to this conversation
+// (本对话: permissions and plan mode) and, while phone control is on, how it confirms.
 //
 // ```
 //                  ───
@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../desktop/platform.dart';
+import '../../../desktop/region_capture.dart';
 import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../../plugins/native/native_model.dart';
@@ -49,7 +50,7 @@ import '../../theme/theme.dart';
 import '../new_chat_options.dart' show effectiveNewChatPermission;
 
 /// Where a picked attachment comes from.
-enum AttachSource { gallery, camera, files }
+enum AttachSource { gallery, camera, files, screenshot }
 
 /// What the ＋ panel was closed with.
 sealed class PlusChoice {
@@ -90,6 +91,9 @@ abstract final class PlusPanelMetrics {
 
   /// Between tiles.
   static const gap = 8.0;
+
+  /// Attachment tiles per row.
+  static const perRow = 4;
 
   /// The tile's coloured square.
   static const square = 60.0;
@@ -174,10 +178,12 @@ class _PlusRoot extends ConsumerWidget {
     final l10n = context.l10n;
     final sessionId = this.sessionId;
     final phoneOn = dsh && ref.watch(phoneProvider.select((s) => s.status.enabled));
+    final canCapture = ref.watch(regionCaptureProvider).supported;
     final tiles = [
       (AttachChoice(AttachSource.gallery), AppIcons.gallery, l10n.chatGallery, 0),
       if (!isDesktop) (AttachChoice(AttachSource.camera), AppIcons.camera, l10n.chatTakePhoto, 2),
       if (files) (AttachChoice(AttachSource.files), AppIcons.files, l10n.chatFile, 4),
+      if (canCapture) (AttachChoice(AttachSource.screenshot), AppIcons.regionCapture, l10n.chatRegionCapture, 3),
       if (generate) (const GenerateChoice(), AppIcons.generateMedia, l10n.mediaGenerateTile, 6),
       if (call) (const CallChoice(), AppIcons.call, l10n.speechCallTile, 1),
     ];
@@ -187,12 +193,25 @@ class _PlusRoot extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(PlusPanelMetrics.side, 4, PlusPanelMetrics.side, 0),
-          child: Row(
+          child: Column(
             spacing: PlusPanelMetrics.gap,
             children: [
-              for (final (choice, icon, label, tint) in tiles)
-                Expanded(
-                  child: PlusTile(icon: icon, label: label, tint: tint, onTap: () => Navigator.pop(context, choice)),
+              for (var start = 0; start < tiles.length; start += PlusPanelMetrics.perRow)
+                Row(
+                  spacing: PlusPanelMetrics.gap,
+                  children: [
+                    for (var i = start; i < start + PlusPanelMetrics.perRow; i++)
+                      Expanded(
+                        child: i < tiles.length
+                            ? PlusTile(
+                                icon: tiles[i].$2,
+                                label: tiles[i].$3,
+                                tint: tiles[i].$4,
+                                onTap: () => Navigator.pop(context, tiles[i].$1),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
                 ),
             ],
           ),

@@ -92,6 +92,7 @@ import 'widgets/attachments.dart';
 import 'widgets/notice_row.dart' show ErrorBanner;
 import 'widgets/plus_panel.dart' show AttachChoice, ContextChoice, NativeToolChoice, showPlusPanel;
 import 'widgets/quote_chip.dart';
+import 'widgets/region_capture.dart';
 import 'widgets/send_mode.dart';
 
 /// What a plain send does while the agent works, as the Host's DSH has it for
@@ -659,6 +660,14 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
       _toast(appL10n.chatAttachmentLimit(maxAttachments));
       return;
     }
+    if (choice.source == AttachSource.screenshot) {
+      final draft = await captureRegionDraft(ref, ownsDraft: () => mounted && key == _draftKey, onError: _toast);
+      if (draft != null && mounted && key == _draftKey) {
+        Feel.tick();
+        _addDrafts([draft]);
+      }
+      return;
+    }
     final picker = ref.read(attachmentPickerProvider);
     final PickedAttachments picked;
     try {
@@ -666,6 +675,7 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
         AttachSource.gallery => PickedAttachments(await picker.pickImages(limit: room)),
         AttachSource.camera => PickedAttachments([?await picker.takePhoto()]),
         AttachSource.files => await picker.pickFiles(limit: room, heldBytes: totalAttachmentBytes(_drafts)),
+        AttachSource.screenshot => throw StateError('region capture is handled above'),
       };
     } on PlatformException catch (e) {
       if (!mounted) return;

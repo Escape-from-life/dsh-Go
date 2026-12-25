@@ -23,6 +23,7 @@ import '../common/smooth_size.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/theme.dart';
+import 'model_timeout_field.dart';
 import 'provider_widgets.dart';
 
 /// Quick picks under 「上下文长度」: the sizes models are sold in.
@@ -59,7 +60,7 @@ class ProviderModelPage extends StatefulWidget {
   State<ProviderModelPage> createState() => _ProviderModelPageState();
 }
 
-enum _F { context, maxOutput, effort }
+enum _F { context, maxOutput, effort, requestTimeout }
 
 class _ProviderModelPageState extends State<ProviderModelPage> {
   ProviderModelSpec get _model => widget.model;
@@ -72,6 +73,8 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
   late int? _maxOutput = _model.maxTokens;
   late final _contextText = TextEditingController(text: _format(_context));
   late final _maxOutputText = TextEditingController(text: _format(_maxOutput));
+  late int? _requestTimeoutMs = _model.requestTimeoutMs;
+  late final _timeoutText = TextEditingController(text: formatModelTimeoutSeconds(_requestTimeoutMs));
 
   late final bool _initialImages = _model.acceptsImages(routeDefault: widget.defaults.input);
   late bool _images = _initialImages;
@@ -95,7 +98,7 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
   String? _formError;
   bool _saving = false;
 
-  late final Listenable _edits = Listenable.merge([_name, _contextText, _maxOutputText]);
+  late final Listenable _edits = Listenable.merge([_name, _contextText, _maxOutputText, _timeoutText]);
 
   static String _format(int? value) => value == null ? '' : formatTokens(value);
 
@@ -104,6 +107,7 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
     _name.dispose();
     _contextText.dispose();
     _maxOutputText.dispose();
+    _timeoutText.dispose();
     super.dispose();
   }
 
@@ -121,6 +125,7 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
       extra: _model.extra,
     );
     if (!setEquals(_declared, _initialLevels)) spec = spec.withReasoningEfforts(_declared);
+    if (_requestTimeoutMs != _model.requestTimeoutMs) spec = spec.withRequestTimeoutMs(_requestTimeoutMs);
     return spec;
   }
 
@@ -143,6 +148,11 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
   void _typedMaxOutput(String text) {
     setState(() => _maxOutput = parseTokenCount(text));
     _clear(_F.maxOutput);
+  }
+
+  void _typedTimeout(String text) {
+    setState(() => _requestTimeoutMs = parseModelTimeoutMs(text));
+    _clear(_F.requestTimeout);
   }
 
   /// A quick pick fills the field; picking the one already chosen empties it
@@ -181,6 +191,7 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
       _F.context: ?tokenCountError(_contextText.text),
       _F.maxOutput: ?tokenCountError(_maxOutputText.text),
       if (_thinking && _levels.isEmpty) _F.effort: l10n.engineModelNeedLevel,
+      _F.requestTimeout: ?modelTimeoutError(_timeoutText.text),
     };
     setState(() {
       _errors = errors;
@@ -262,6 +273,21 @@ class _ProviderModelPageState extends State<ProviderModelPage> {
                       error: _errors[_F.maxOutput],
                       onChanged: _typedMaxOutput,
                       onPick: _pickMaxOutput,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            SettingsSection(
+              title: l10n.engineModelRequestSection,
+              children: [
+                FormFieldGroup(
+                  children: [
+                    ModelTimeoutField(
+                      controller: _timeoutText,
+                      error: _errors[_F.requestTimeout],
+                      enabled: !_saving,
+                      onChanged: _typedTimeout,
                     ),
                   ],
                 ),

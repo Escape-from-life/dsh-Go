@@ -73,6 +73,7 @@ abstract final class AppIcons {
   static const gallery = DshGlyphs.images;
   static const files = DshGlyphs.folderOpen;
   static const addImage = DshGlyphs.image;
+  static const regionCapture = DshGlyphs.scan;
 
   /// 「传文件到电脑」 (Remote workspace upload).
   static const uploadToHost = DshGlyphs.boxArrowUp;

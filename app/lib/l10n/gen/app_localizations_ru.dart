@@ -7473,6 +7473,25 @@ class L10nRu extends L10n {
   String get chatTakePhoto => 'Сделать фото';
 
   @override
+  String get chatRegionCapture => 'Снимок области';
+
+  @override
+  String get chatRegionCaptureHint => 'Выделите область мышью · Esc или правая кнопка — отмена';
+
+  @override
+  String get chatRegionCaptureTouchHint => 'Выделите область · Отпустите, чтобы завершить';
+
+  @override
+  String get chatRegionCapturePermission =>
+      'Не удалось сделать снимок. Разрешите запись экрана в системных настройках.';
+
+  @override
+  String get chatRegionCaptureFailed => 'Не удалось сделать снимок. Попробуйте ещё раз.';
+
+  @override
+  String get chatRegionCaptureUnavailable => 'Снимок области недоступен на этой платформе.';
+
+  @override
   String get chatAddAttachment => 'Добавить фото или файл';
 
   @override
@@ -14403,6 +14422,19 @@ class L10nRu extends L10n {
   String get engineModelMaxOutput => 'Макс. вывод';
 
   @override
+  String get engineModelRequestSection => 'Подключение и таймаут';
+
+  @override
+  String get engineModelRequestTimeout => 'Таймаут запроса (секунды)';
+
+  @override
+  String get engineModelRequestTimeoutHint =>
+      'Оставьте пустым, чтобы использовать значение канала по умолчанию. Увеличьте для медленно загружаемых локальных моделей: значение применяется к ожиданию заголовков ответа и потока, предотвращая преждевременные повторы.';
+
+  @override
+  String get engineModelRequestTimeoutInvalid => 'Введите положительное число секунд (не более 2147483)';
+
+  @override
   String engineModelDefaultSize(String size) {
     return 'По умолчанию: $size';
   }
@@ -15944,6 +15976,9 @@ class L10nRu extends L10n {
 
   @override
   String get fileImageName => 'изображение';
+
+  @override
+  String get fileScreenshotName => 'снимок экрана';
 
   @override
   String get fileSharedText => 'Отправленный текст.txt';

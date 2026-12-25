@@ -23,6 +23,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneRegistry
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
+import io.github.ccch1mneyyy.dsh_app.regioncapture.RegionCaptureOverlay
 
 /**
  * DSH's accessibility service (same process as the app). While connected it is the MAIN
@@ -191,6 +192,7 @@ class PhoneA11yService : AccessibilityService() {
         try {
             PhoneRegistry.controlListener?.onStopAllRequested(reason)
         } finally {
+            RegionCaptureOverlay.onAccessibilityLost()
             d?.abort()
             o?.destroy()
             d?.close()
