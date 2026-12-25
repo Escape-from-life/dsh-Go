@@ -29,7 +29,7 @@
 3. 上传用本机 release keystore 签名的 `arm64` APK（资产名保持 `dsh-go-<版本>-arm64.apk` 格式）；可同时上传 `SHA256SUMS`，或使用 `tooling/release_assets.py` 生成 `update.json` 一并上传。
 4. 发布 Release 后，已安装的 App 再检查更新会查询本仓库的 `releases/latest`。
 
-> 当前 Fork 尚未创建 GitHub Release；在发布首个 Release 前，应用内“检查更新”只会得到没有可用发布的结果。更新检查只做检测，不会自动把构建产物上传到仓库。
+> 当前 Fork 已发布首个 `v2.3.3` Release（含 `dsh-go-2.3.3-arm64.apk`、`SHA256SUMS` 与 `update.json`）。后续版本按上述步骤发布；更新检查只做检测，不会自动把构建产物上传到仓库。
 
 APK 必须使用与已安装版本一致的签名密钥；若使用不同签名，应用内更新会提示签名不一致。本机开发签名和 `key.properties` 均不进入 Git。
 
