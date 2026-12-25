@@ -1,0 +1,38 @@
+# 本 Fork 的个性化说明
+
+本仓库是基于 [ccch1mneyyy/dsh-go](https://github.com/ccch1mneyyy/dsh-go) 的个人 Fork：
+
+**https://github.com/Escape-from-life/dsh-Go**
+
+上游作者、社区链接与 AGPL-3.0 许可署名保持原样；以下是本 Fork 相对上游新增或调整的内容。
+
+## 个性化修改
+
+- **区域截图到待发送附件**
+  - Android：新增区域选择并填入聊天待发送附件；优先使用 root `screencap` 免授权抓屏，失败回退 MediaProjection；ColorOS 小窗下使用全屏覆盖层（无障碍覆盖层不可用时通过 root 授予悬浮窗权限），Activity 作为回退。
+  - Windows：桌面端新增区域截图并接入聊天输入区。
+- **按模型设置请求超时**
+  - 自定义渠道模型设置页和订阅模型覆盖页新增「连接与超时 → 请求超时（秒）」。
+  - 写入模型条目的 `timeoutMs` 与 `streamIdleTimeoutMs`；留空跟随渠道/引擎默认值，适合加载较慢的本地模型。
+  - 随 APK 打包的 DSH `pi-ai` 运行时补丁在每次请求时按模型优先使用这两个值，避免模型加载期间过早超时重试。
+- **应用内 APK 更新改为指向自己的仓库**
+  - 默认只检查本仓库的 GitHub Releases，不再默认查询原作者的 `dl.chimneys.ai` / `go.chimneys.ai` 更新源。
+  - 更新元数据端点：`https://api.github.com/repos/Escape-from-life/dsh-Go/releases/latest` 与 `https://github.com/Escape-from-life/dsh-Go/releases/latest/download/update.json`。
+  - 发布页：`https://github.com/Escape-from-life/dsh-Go/releases/latest`。
+  - GitHub 公共加速镜像仅作为下载/读取兜底，仍校验 SHA-256 与 APK 签名。
+  - 首次启动「官方渠道」页的仓库与发布页入口、星标提示、鲸岛仓库链接、`tooling/release_assets.py` 与发布脚本的默认仓库地址同步指向本 Fork。
+
+## 如何发布自己的 APK 更新
+
+1. 在 GitHub 本仓库打开 **Releases → Draft a new release**。
+2. 创建以 `v` 开头的标签（例如 `v2.3.3`）并填写更新说明。
+3. 上传用本机 release keystore 签名的 `arm64` APK（资产名保持 `dsh-go-<版本>-arm64.apk` 格式）；可同时上传 `SHA256SUMS`，或使用 `tooling/release_assets.py` 生成 `update.json` 一并上传。
+4. 发布 Release 后，已安装的 App 再检查更新会查询本仓库的 `releases/latest`。
+
+> 当前 Fork 尚未创建 GitHub Release；在发布首个 Release 前，应用内“检查更新”只会得到没有可用发布的结果。更新检查只做检测，不会自动把构建产物上传到仓库。
+
+APK 必须使用与已安装版本一致的签名密钥；若使用不同签名，应用内更新会提示签名不一致。本机开发签名和 `key.properties` 均不进入 Git。
+
+## 上游与基础设施说明
+
+原作者的主站、论坛、插件市场、内测通道与 R2 下载桶仍是上游服务，本 Fork 不冒充其官方渠道；原仓库的完整发布脚本仍保留在 `docs/release.md` 与 `services/share-worker/` 供参考。

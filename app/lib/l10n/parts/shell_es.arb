@@ -44,6 +44,7 @@
   "shellOfficialDownloadSection": "Únicos canales oficiales de descarga",
   "shellOfficialGithubRepo": "Repositorio de GitHub",
   "shellOfficialWebsite": "Sitio web oficial",
+  "shellOfficialReleases": "GitHub Releases",
   "shellOfficialAuthorSection": "Perfiles del autor · {author}",
   "shellOfficialChannelsContinue": "Entendido, continuar",
   "shellUsagePrivacyNotice": "Aviso de uso y privacidad",

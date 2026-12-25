@@ -27881,6 +27881,9 @@ class L10nKo extends L10n {
   String get shellOfficialWebsite => '공식 웹사이트';
 
   @override
+  String get shellOfficialReleases => 'GitHub 릴리스';
+
+  @override
   String shellOfficialAuthorSection(String author) {
     return '개발자 공식 프로필 · $author';
   }

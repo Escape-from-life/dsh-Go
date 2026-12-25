@@ -24,8 +24,8 @@ import 'local_optional_support.dart';
 import 'parallel_setup_support.dart';
 
 const _expectedLinks = [
-  ('official-channel-github', 'https://github.com/ccch1mneyyy/dsh-go'),
-  ('official-channel-website', 'https://go.chimneys.ai'),
+  ('official-channel-github', 'https://github.com/Escape-from-life/dsh-Go'),
+  ('official-channel-releases', 'https://github.com/Escape-from-life/dsh-Go/releases/latest'),
   ('official-channel-bilibili', 'https://b23.tv/9WBns6Y'),
   ('official-channel-x', 'https://x.com/cccch1mneyyyy'),
   ('official-channel-author-github', 'https://github.com/ccch1mneyyy'),
@@ -259,8 +259,8 @@ void main() {
 
       expect(find.text('认准官方下载渠道'), findsOneWidget);
       expect(find.textContaining('盗版网站'), findsOneWidget);
-      expect(find.text('github.com/ccch1mneyyy/dsh-go'), findsOneWidget);
-      expect(find.text('go.chimneys.ai'), findsOneWidget);
+      expect(find.text('github.com/Escape-from-life/dsh-Go'), findsOneWidget);
+      expect(find.text('github.com/Escape-from-life/dsh-Go/releases'), findsOneWidget);
       expect(find.text('ccchimneyyy'), findsOneWidget);
       expect(find.text('@cccch1mneyyyy'), findsOneWidget);
       expect(find.text('@ccch1mneyyy'), findsOneWidget);
@@ -301,10 +301,10 @@ void main() {
       );
 
       await pumpPage(tester);
-      await tester.tap(find.byKey(const ValueKey('official-channel-website')));
+      await tester.tap(find.byKey(const ValueKey('official-channel-releases')));
       await tester.pumpAndSettle();
 
-      expect(copiedText, 'https://go.chimneys.ai');
+      expect(copiedText, 'https://github.com/Escape-from-life/dsh-Go/releases/latest');
       expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
     });
 

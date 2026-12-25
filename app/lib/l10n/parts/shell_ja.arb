@@ -44,6 +44,7 @@
   "shellOfficialDownloadSection": "唯一の公式ダウンロード経路",
   "shellOfficialGithubRepo": "GitHubリポジトリ",
   "shellOfficialWebsite": "公式サイト",
+  "shellOfficialReleases": "GitHub リリース",
   "shellOfficialAuthorSection": "作者プロフィール · {author}",
   "shellOfficialChannelsContinue": "理解して続行",
   "shellUsagePrivacyNotice": "利用規約とプライバシー案内",

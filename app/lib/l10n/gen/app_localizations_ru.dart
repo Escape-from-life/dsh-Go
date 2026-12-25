@@ -30251,6 +30251,9 @@ class L10nRu extends L10n {
   String get shellOfficialWebsite => 'Официальный сайт';
 
   @override
+  String get shellOfficialReleases => 'GitHub Releases';
+
+  @override
   String shellOfficialAuthorSection(String author) {
     return 'Страницы автора · $author';
   }

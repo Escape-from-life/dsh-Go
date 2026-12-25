@@ -27830,6 +27830,9 @@ class L10nJa extends L10n {
   String get shellOfficialWebsite => '公式サイト';
 
   @override
+  String get shellOfficialReleases => 'GitHub リリース';
+
+  @override
   String shellOfficialAuthorSection(String author) {
     return '作者プロフィール · $author';
   }

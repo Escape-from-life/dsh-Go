@@ -1,5 +1,7 @@
 # 发版与应用内更新
 
+> **本仓库是个人 Fork：** 默认应用内 APK 更新只检查 `Escape-from-life/dsh-Go` 的 GitHub Releases，不查询原作者的 `dl.chimneys.ai` / `go.chimneys.ai` 更新源。个人 Fork 发版只需在本仓库创建 GitHub Release 并上传已签名 APK（可选 `update.json` / `SHA256SUMS`）；原作者 Cloudflare/R2 发布链属于上游基础设施，不是本 Fork 的必需步骤。详见根目录 [FORK.md](../FORK.md)。
+
 App 以 APK 分发、不上商店，更新靠 App 自己查 GitHub Releases、下载、校验、调系统安装器。本文是发版约定和步骤，以及更新链路的取舍。代码在 `app/lib/update/`（检查、下载、校验）、`app/lib/state/update_state.dart`（状态与节流）、`app/lib/ui/update/`（设置行、弹窗）、`app/android/.../update/`（PackageInstaller 安装）。
 
 > **正式发版前必须先换成固定的发布密钥**（见「签名」）。存在 `app/android/key.properties` 时 release 使用其中的发布密钥；缺少配置时仅为本地构建回落到 debug key，不可用于正式发布。

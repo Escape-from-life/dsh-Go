@@ -29068,6 +29068,9 @@ class L10nEn extends L10n {
   String get shellOfficialWebsite => 'Official website';
 
   @override
+  String get shellOfficialReleases => 'GitHub Releases';
+
+  @override
   String shellOfficialAuthorSection(String author) {
     return 'Author profiles · $author';
   }

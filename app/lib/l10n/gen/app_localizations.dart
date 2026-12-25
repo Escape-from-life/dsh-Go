@@ -50771,6 +50771,12 @@ abstract class L10n {
   /// **'官方网站'**
   String get shellOfficialWebsite;
 
+  /// No description provided for @shellOfficialReleases.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub 发布页'**
+  String get shellOfficialReleases;
+
   /// No description provided for @shellOfficialAuthorSection.
   ///
   /// In zh, this message translates to:

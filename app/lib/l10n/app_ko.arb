@@ -8441,6 +8441,7 @@
   "shellOfficialDownloadSection": "유일한 공식 다운로드 경로",
   "shellOfficialGithubRepo": "GitHub 저장소",
   "shellOfficialWebsite": "공식 웹사이트",
+  "shellOfficialReleases": "GitHub 릴리스",
   "shellOfficialAuthorSection": "개발자 공식 프로필 · {author}",
   "shellOfficialChannelsContinue": "확인했어요, 계속",
   "shellUsagePrivacyNotice": "이용 및 개인정보 안내",

@@ -124,7 +124,7 @@ wrangler_var() { wrangler_json | jq -r --arg k "$1" '.vars[$k] // ""'; }
 
 ORIGIN=${BETA_ORIGIN:-https://go.chimneys.ai}
 BUCKET=dshgo-share
-REPO=ccch1mneyyy/dsh-go
+REPO=${DSH_RELEASE_REPO:-Escape-from-life/dsh-Go}
 GITHUB_DOWNLOAD_BASE=${GITHUB_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}
 TOKEN_FILE=${BETA_TOKEN_FILE:-$HOME/keys/dshgo-beta-channel.token}
 CHANGELOG=${CHANGELOG:-../../docs/changelog.md}

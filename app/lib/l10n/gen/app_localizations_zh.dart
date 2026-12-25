@@ -27737,6 +27737,9 @@ class L10nZh extends L10n {
   String get shellOfficialWebsite => '官方网站';
 
   @override
+  String get shellOfficialReleases => 'GitHub 发布页';
+
+  @override
   String shellOfficialAuthorSection(String author) {
     return '作者本人主页 · $author';
   }

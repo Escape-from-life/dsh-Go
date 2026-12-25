@@ -8441,6 +8441,7 @@
   "shellOfficialDownloadSection": "Единственные официальные каналы загрузки",
   "shellOfficialGithubRepo": "Репозиторий GitHub",
   "shellOfficialWebsite": "Официальный сайт",
+  "shellOfficialReleases": "GitHub Releases",
   "shellOfficialAuthorSection": "Страницы автора · {author}",
   "shellOfficialChannelsContinue": "Понятно, продолжить",
   "shellUsagePrivacyNotice": "Использование и конфиденциальность",
