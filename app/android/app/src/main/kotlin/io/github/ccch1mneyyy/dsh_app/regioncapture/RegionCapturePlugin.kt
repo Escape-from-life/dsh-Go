@@ -91,6 +91,9 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             return
         }
         val token = RegionCaptureSession.begin(result, this, call.argument<String>("hint") ?: "")
+        // Small/freeform windows are visible to screencap too; hide our own window
+        // until the frame is frozen and the full-screen selector can replace it.
+        RegionCaptureSelfHide.hide(activity)
         io.execute {
             // The composer sheet is still animating closed when Dart invokes us.
             try {
@@ -105,6 +108,7 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             main.post {
                 if (!RegionCaptureSession.matches(token)) {
                     frame?.recycle()
+                    RegionCaptureSelfHide.restore()
                     return@post
                 }
                 if (frame != null) {
@@ -116,6 +120,7 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
                     }
                     return@post
                 }
+                RegionCaptureSelfHide.restore()
                 val current = binding?.activity
                 if (current == null || !MainActivity.inForeground) {
                     RegionCaptureSession.fail(token, "unavailable")
@@ -157,6 +162,7 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             RegionCaptureSession.fail(token, "unavailable")
             return true
         }
+        RegionCaptureSelfHide.hide(activity)
         val serviceIntent = Intent(activity, RegionCaptureService::class.java)
             .putExtra(EXTRA_TOKEN, token)
             .putExtra(EXTRA_RESULT_CODE, resultCode)
@@ -171,12 +177,16 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
     }
 
     override fun presentSelection(token: Long): Boolean {
-        val frame = RegionCaptureSession.takeBitmap(token) ?: return false
+        val frame = RegionCaptureSession.takeBitmap(token) ?: run {
+            RegionCaptureSelfHide.restore()
+            return false
+        }
         val accessibility = PhoneA11yService.instance
         val hint = RegionCaptureSession.hint
         if (accessibility != null) {
             if (RegionCaptureOverlay.showAccessibility(accessibility, token, frame, hint)) {
                 RegionCaptureSession.setCleanup(token) { RegionCaptureOverlay.dismiss(token) }
+                RegionCaptureSelfHide.restore()
                 Log.i(TAG, "selection presented as accessibility overlay")
                 return true
             }
@@ -185,9 +195,11 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             RegionCaptureOverlay.showApplication(appContext, token, frame, hint)
         ) {
             RegionCaptureSession.setCleanup(token) { RegionCaptureOverlay.dismiss(token) }
+            RegionCaptureSelfHide.restore()
             Log.i(TAG, "selection presented as application overlay")
             return true
         }
+        RegionCaptureSelfHide.restore()
         RegionCaptureSession.storeBitmap(token, frame)
         return startSelectorActivity(token)
     }

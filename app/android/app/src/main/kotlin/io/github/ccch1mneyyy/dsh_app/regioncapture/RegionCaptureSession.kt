@@ -100,5 +100,6 @@ object RegionCaptureSession {
         val release = cleanup
         cleanup = null
         release?.invoke()
+        RegionCaptureSelfHide.restore()
     }
 }
