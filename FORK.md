@@ -33,6 +33,16 @@
 
 APK 必须使用与已安装版本一致的签名密钥；若使用不同签名，应用内更新会提示签名不一致。本机开发签名和 `key.properties` 均不进入 Git。
 
+## 自动同步上游
+
+`.github/workflows/sync-upstream.yml` 每 6 小时（UTC 00:27 / 06:27 / 12:27 / 18:27，即北京时间 08:27 / 14:27 / 20:27 / 02:27）检查一次 `ccch1mneyyy/dsh-go` 的 `main`，也可以在 GitHub Actions 页面手动运行 `Sync upstream`：
+
+- 上游没有新提交时直接结束。
+- 上游有新提交且能和本 Fork 的修改无冲突合并时，自动创建 merge commit 并推送到本仓库 `main`，保留双方历史，不使用 force push。
+- 发生冲突时不推送任何改动，失败本次运行，并创建一个 `Upstream sync conflict` Issue，附上冲突文件和本地合并步骤；已有同类开启 Issue 时不重复创建。
+
+自动推送使用仓库自带的 `GITHUB_TOKEN`，不会触发其他依赖 push 的 Actions（例如完整 CI 或发布流程）；如果需要在同步后自动跑这些流程，可改为使用有 `contents: write` 权限的 Personal Access Token secret。Fork 的 Actions 需处于启用状态。
+
 ## 上游与基础设施说明
 
 原作者的主站、论坛、插件市场、内测通道与 R2 下载桶仍是上游服务，本 Fork 不冒充其官方渠道；原仓库的完整发布脚本仍保留在 `docs/release.md` 与 `services/share-worker/` 供参考。

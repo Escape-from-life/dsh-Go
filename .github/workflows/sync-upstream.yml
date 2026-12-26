@@ -1,0 +1,87 @@
+name: Sync upstream
+
+# Keep the personal fork current with the original repository without
+# overwriting fork-specific changes. Clean merges are pushed; conflicts stop
+# and open one tracking issue for manual resolution.
+on:
+  schedule:
+    - cron: '27 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync:
+    if: github.repository == 'Escape-from-life/dsh-Go'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout fork main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Merge upstream when clean
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/ccch1mneyyy/dsh-go.git
+          git fetch --no-tags upstream main
+
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with upstream."
+            echo "status=up_to_date" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git merge --no-edit --no-ff upstream/main; then
+            git push origin HEAD:main
+            echo "status=merged" >> "$GITHUB_OUTPUT"
+            echo "new_head=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+            echo "Merged upstream $(git rev-parse --short upstream/main) into fork main as $(git rev-parse --short HEAD)."
+            exit 0
+          fi
+
+          echo "status=conflict" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Upstream sync conflict"
+            echo
+            echo "Upstream added commits that conflict with fork-specific changes. Nothing was pushed."
+            echo
+            echo "Conflicting files:"
+            echo
+            echo '```'
+            git diff --name-only --diff-filter=U
+            echo '```'
+            echo
+            echo "- Upstream head: \`$(git rev-parse upstream/main)\`"
+            echo "- Fork head: \`$(git rev-parse HEAD)\`"
+            echo
+            echo "Resolve locally:"
+            echo
+            echo '```bash'
+            echo 'git fetch origin'
+            echo 'git fetch https://github.com/ccch1mneyyy/dsh-go.git main:upstream-main'
+            echo 'git switch main'
+            echo 'git merge upstream-main'
+            echo '# resolve conflicts, run tests, commit the merge'
+            echo 'git push origin main'
+            echo '```'
+          } > /tmp/sync-conflict.md
+          cat /tmp/sync-conflict.md >> "$GITHUB_STEP_SUMMARY"
+          existing="$(gh issue list --state open --search 'Upstream sync conflict in:title' --json number --jq '.[0].number // empty')"
+          if [ -z "$existing" ]; then
+            gh issue create --title "Upstream sync conflict" --body-file /tmp/sync-conflict.md
+          fi
+          exit 1
