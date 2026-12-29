@@ -9,7 +9,7 @@
 ## 个性化修改
 
 - **区域截图到待发送附件**
-  - Android：新增区域选择并填入聊天待发送附件；优先使用 root `screencap` 免授权抓屏，失败回退 MediaProjection；抓帧前临时隐藏自身窗口（窗口 alpha 置 0，小窗/自由窗口不再把自己截进画面），选择器/权限页显示前及取消、失败时恢复；ColorOS 小窗下使用全屏覆盖层（无障碍覆盖层不可用时通过 root 授予悬浮窗权限），Activity 作为回退。
+  - Android：新增区域选择并填入聊天待发送附件；优先抓取当前全屏应用的任务图层——全屏时抓 DSH Go 自身，ColorOS 小窗时通过 root `app_process` 调 `OplusWindowManager.getScreenshot(OplusScreenShotOptions.mTasks)` 抓底层可见全屏任务，忽略所有 FlexibleTask 小窗及系统小窗标题栏（需要 root，并在 `proguard-rules.pro` 保留 `RegionCaptureRootHelper` 入口）；Oplus 任务抓帧不可用时回退 `screencap`（仅小窗时临时隐藏自身窗口）再回退单帧 MediaProjection；ColorOS 小窗下选区使用全屏覆盖层（无障碍覆盖层不可用时通过 root 授予悬浮窗权限），Activity 作为回退。
   - Windows：桌面端新增区域截图并接入聊天输入区。
 - **按模型设置请求超时**
   - 自定义渠道模型设置页和订阅模型覆盖页新增「连接与超时 → 请求超时（秒）」。

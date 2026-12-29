@@ -19,6 +19,8 @@ import io.flutter.plugin.common.PluginRegistry
 import io.github.ccch1mneyyy.dsh_app.MainActivity
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.PhoneA11yService
 import java.util.concurrent.Executors
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * `dsh/region-capture`: captures one frame through root when available, then shows the
@@ -91,9 +93,23 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             return
         }
         val token = RegionCaptureSession.begin(result, this, call.argument<String>("hint") ?: "")
-        // Small/freeform windows are visible to screencap too; hide our own window
-        // until the frame is frozen and the full-screen selector can replace it.
-        RegionCaptureSelfHide.hide(activity)
+        val selfFullscreen = OplusTaskCapture.isActivityFullscreen(activity)
+        val taskId = activity.taskId
+        val displayBounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.windowManager.maximumWindowMetrics.bounds
+        } else {
+            @Suppress("DEPRECATION")
+            val size = android.graphics.Point().also { activity.windowManager.defaultDisplay.getRealSize(it) }
+            android.graphics.Rect(0, 0, size.x, size.y)
+        }
+        val displayWidth = displayBounds.width().coerceAtLeast(1)
+        val displayHeight = displayBounds.height().coerceAtLeast(1)
+        @Suppress("DEPRECATION")
+        val displayId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.display?.displayId ?: 0
+        } else {
+            activity.windowManager.defaultDisplay.displayId
+        }
         io.execute {
             // The composer sheet is still animating closed when Dart invokes us.
             try {
@@ -101,7 +117,21 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             } catch (_: InterruptedException) {
                 return@execute
             }
-            val frame: Bitmap? = RootScreenCapture.capture()
+            // Prefer the fullscreen task layer itself. This keeps a fullscreen
+            // DSH Go visible and, in a floating window, skips every ColorOS
+            // magic-window layer (including its system caption).
+            var frame = OplusTaskCapture.capture(
+                appContext,
+                taskId,
+                displayId,
+                displayWidth,
+                displayHeight,
+                selfFullscreen,
+            )
+            if (frame == null) {
+                if (!selfFullscreen) hideOwnWindow(activity)
+                frame = RootScreenCapture.capture()
+            }
             if (frame != null && PhoneA11yService.instance == null && !RootOverlayAccess.isAllowed(appContext)) {
                 RootOverlayAccess.ensure(appContext)
             }
@@ -162,7 +192,7 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             RegionCaptureSession.fail(token, "unavailable")
             return true
         }
-        RegionCaptureSelfHide.hide(activity)
+        if (!OplusTaskCapture.isActivityFullscreen(activity)) RegionCaptureSelfHide.hide(activity)
         val serviceIntent = Intent(activity, RegionCaptureService::class.java)
             .putExtra(EXTRA_TOKEN, token)
             .putExtra(EXTRA_RESULT_CODE, resultCode)
@@ -220,6 +250,19 @@ class RegionCapturePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             true
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun hideOwnWindow(activity: Activity) {
+        val latch = CountDownLatch(1)
+        main.post {
+            RegionCaptureSelfHide.hide(activity)
+            latch.countDown()
+        }
+        try {
+            latch.await(1, TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
         }
     }
 

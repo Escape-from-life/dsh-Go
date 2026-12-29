@@ -16,6 +16,9 @@
 # The one-attempt self-update UserService is loaded by Shizuku outside R8 references.
 -keep class io.github.ccch1mneyyy.dsh_app.update.privileged.** { *; }
 
+# ColorOS region capture invokes this class by name from a root app_process.
+-keep class io.github.ccch1mneyyy.dsh_app.regioncapture.RegionCaptureRootHelper { *; }
+
 # Plugin-gated Root host app_process entrypoint (RootHostMain) is invoked by class name.
 -keep class io.github.ccch1mneyyy.dsh_app.root.** { *; }
 
