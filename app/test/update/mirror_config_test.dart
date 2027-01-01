@@ -15,11 +15,95 @@ const _api = 'https://api.github.com/repos/Escape-from-life/dsh-Go/releases/late
 const _apk = 'dsh-go-0.9.0-arm64.apk';
 const _githubApk = 'https://github.com/Escape-from-life/dsh-Go/releases/download/v0.9.0/$_apk';
 const _manifest = 'https://github.com/Escape-from-life/dsh-Go/releases/latest/download/update.json';
+const _cdnApk = 'https://cdn.example.com/download/0.9.0/$_apk';
 const _mirror = 'https://dl.example.com';
 const _mirrorFeed = '$_mirror/update.json';
 const _mirrorApk = '$_mirror/download/0.9.0/$_apk';
 
 void main() {
+  group('manual Android download source', () {
+    test('normalizes an HTTPS path and rejects credentials, parameters or a nested target', () {
+      expect(normalizeUpdateProxy(' https://proxy.example/github/// '), 'https://proxy.example/github/');
+      for (final value in [
+        '',
+        'example.org',
+        'http://example.org/',
+        'https://',
+        'https://user:key@example.org/',
+        'https://example.org/?q=',
+        'https://example.org/#test',
+        'https://example.org/x y/',
+        'https://example.org/%FF/',
+        'https://example.org:65536/',
+        'https://example.org:9999999999999999999999999999/',
+        'https://example.org/https://github.com/repo',
+        'https://example.org/https%3A%2F%2Fgithub.com/',
+      ]) {
+        expect(normalizeUpdateProxy(value), isNull, reason: value);
+      }
+    });
+
+    test('a relative asset in a proxy response stays portable when the user changes sources', () async {
+      final defaults = buildUpdateSources();
+      final custom = defaults.withPreference(
+        const UpdateSourcePreference(id: 'custom', customPrefix: 'https://proxy.example/'),
+      );
+      final body = jsonEncode({
+        'version': '0.9.0',
+        'assets': {
+          'arm64': {'name': _apk, 'url': _apk},
+        },
+      });
+      final http = FakeHttp({'https://proxy.example/$_manifest': (_, _) => textResponse(body)});
+      final result = await UpdateChecker(http: http, sources: custom).check() as CheckFound;
+      final asset = result.release.apkFor(ApkFlavor.arm64)!;
+      expect(custom.downloadUrls([asset.url]).first.url.host, 'proxy.example');
+      final official = defaults.withPreference(const UpdateSourcePreference(id: 'official'));
+      expect(official.downloadUrls([asset.url]).single.url.host, 'github.com');
+    });
+
+    test('custom proxy precedes a CDN and old successes, then falls back only to official routes', () {
+      const preference = UpdateSourcePreference(id: 'custom', customPrefix: 'https://proxy.example/sub/');
+      final sources = buildUpdateSources().withPreference(preference);
+      for (final file in [_apk, 'SHA256SUMS', 'delta.dshdelta']) {
+        final upstream = Uri.parse(_githubApk.replaceFirst(_apk, file));
+        final direct = Uri.parse(_cdnApk.replaceFirst(_apk, file));
+        final urls = sources.downloadUrls([direct, upstream], preferredMirror: 'github');
+        expect(urls.map((u) => u.url.toString()), ['https://proxy.example/sub/$upstream', '$direct', '$upstream']);
+      }
+      expect(
+        sources.metadataEndpoints().where((e) => e.isAccelerator).single.url.toString(),
+        'https://proxy.example/sub/$_manifest',
+      );
+    });
+
+    test('official-only, previous custom address and isolated run builds', () {
+      final sources = buildUpdateSources();
+      final saved = UpdateSourcePreference.restore(['official', 'https://example.org/sub/'], sources);
+      expect(saved.customPrefix, 'https://example.org/sub/');
+      expect(sources.withPreference(saved).mirrors.map((m) => m.id), ['github']);
+      expect(UpdateSourcePreference.restore(['custom', 'invalid'], sources).id, 'auto');
+      final run = buildUpdateSources(updateChannel: 'run');
+      expect(run.withPreference(saved), same(run));
+      expect(run.canChooseSource, isFalse);
+    });
+
+    test('beta token stays on beta URLs with an explicitly selected accelerator', () {
+      final sources = buildUpdateSources(
+        channelToken: 'test-token',
+        channelOrigin: 'https://go.chimneys.ai',
+      )
+          .withPreference(const UpdateSourcePreference(id: 'ghfast'));
+      final protected = sources.channel!.manifest.resolve(_apk);
+      final urls = sources.downloadUrls([protected, Uri.parse(_githubApk)]);
+      expect(urls.first.url, protected);
+      expect(urls.first.headers, sources.channel!.headers);
+      expect(urls[1].mirrorId, 'ghfast');
+      expect(urls.skip(1).every((u) => u.headers.isEmpty), isTrue);
+      expect(sources.metadataEndpoints().skip(1).every((e) => e.headers.isEmpty), isTrue);
+    });
+  });
+
   group('defaults', () {
     final sources = buildUpdateSources();
 

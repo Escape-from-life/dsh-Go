@@ -6,6 +6,8 @@
 
 上游作者、社区链接与 AGPL-3.0 许可署名保持原样；以下是本 Fork 相对上游新增或调整的内容。
 
+当前已合并上游 **v2.4.0**（上游基础版本 `2.4.0+1`）并保留以下个性化修改。
+
 ## 个性化修改
 
 - **区域截图到待发送附件**
@@ -21,15 +23,17 @@
   - 发布页：`https://github.com/Escape-from-life/dsh-Go/releases/latest`。
   - GitHub 公共加速镜像仅作为下载/读取兜底，仍校验 SHA-256 与 APK 签名。
   - 首次启动「官方渠道」页的仓库与发布页入口、星标提示、鲸岛仓库链接、`tooling/release_assets.py` 与发布脚本的默认仓库地址同步指向本 Fork。
+- **运行时构建依赖适配**
+  - 上游 v2.4.0 固定的 Termux `proot` `5.1.107.106` 包已从仓库下架（404），本 Fork 将 `runtime/build-runtime.sh` 的 proot 固定版本更新为 `5.1.107.107`，并同步更新 aarch64/x86_64 deb 与源码包的 SHA-256；合并后的 Android 运行时补丁链与 `runtime/patches/pins.json` 已重新记录，包含本 Fork 的模型级超时补丁。
 
 ## 如何发布自己的 APK 更新
 
 1. 在 GitHub 本仓库打开 **Releases → Draft a new release**。
-2. 创建以 `v` 开头的标签（例如 `v2.3.3`）并填写更新说明。
+2. 创建以 `v` 开头的标签（例如 `v2.4.0`）并填写更新说明。
 3. 上传用本机 release keystore 签名的 `arm64` APK（资产名保持 `dsh-go-<版本>-arm64.apk` 格式）；可同时上传 `SHA256SUMS`，或使用 `tooling/release_assets.py` 生成 `update.json` 一并上传。
 4. 发布 Release 后，已安装的 App 再检查更新会查询本仓库的 `releases/latest`。
 
-> 当前 Fork 已发布首个 `v2.3.3` Release（含 `dsh-go-2.3.3-arm64.apk`、`SHA256SUMS` 与 `update.json`）。后续版本按上述步骤发布；更新检查只做检测，不会自动把构建产物上传到仓库。
+> 当前 Fork 已发布 `v2.4.0` Release（含 `dsh-go-2.4.0-arm64.apk`、`SHA256SUMS` 与 `update.json`），历史 `v2.3.3` Release 保留。后续版本按上述步骤发布；更新检查只做检测，不会自动把构建产物上传到仓库。
 
 APK 必须使用与已安装版本一致的签名密钥；若使用不同签名，应用内更新会提示签名不一致。本机开发签名和 `key.properties` 均不进入 Git。
 

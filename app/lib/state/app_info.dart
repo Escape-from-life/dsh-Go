@@ -7,7 +7,7 @@ import '../update/update_config.dart' show updateRepo;
 /// constant kept in sync with `pubspec.yaml` (checked by tooling tests). Release builds can
 /// override it with `--dart-define=DSH_APP_VERSION=1.2.0+7`.
 abstract final class AppInfo {
-  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '2.3.3+1');
+  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '2.4.0+1');
 
   /// "1.0.0 (1)" for display.
   static String get displayVersion {
@@ -36,13 +36,28 @@ abstract final class AppInfo {
   static const officialRepoUrl = 'https://github.com/$officialRepo';
   static const officialReleasesHost = 'github.com/$updateRepo/releases';
   static const officialReleasesUrl = 'https://github.com/$updateRepo/releases/latest';
+  static const contributorsUrl = '$officialRepoUrl/graphs/contributors';
+
+  /// Link to this project's own licensing terms, including the separate asset policy.
+  static String projectLicenseUrl(String language) {
+    final readme = switch (language) {
+      'zh' => 'README.zh.md#授权与致谢',
+      'ja' => 'README.ja.md#ライセンスと謝辞',
+      'ko' => 'README.ko.md#라이선스-및-감사',
+      'es' => 'README.es.md#licencia-y-créditos',
+      'ru' => 'README.ru.md#лицензия-и-благодарности',
+      _ => 'README.md#license-and-credits',
+    };
+    return '$officialRepoUrl/blob/main/$readme';
+  }
+
 
   /// The original DSH Go author and their personal profiles, not project pages.
   static const author = 'ccch1mneyyy';
   static const authorWebsiteHost = 'chimneys.ai';
   static const authorWebsiteUrl = 'https://chimneys.ai';
   static const authorBilibiliName = 'ccchimneyyy';
-  static const authorBilibiliUrl = 'https://b23.tv/9WBns6Y';
+  static const authorBilibiliUrl = 'https://space.bilibili.com/39041753';
   static const authorXHandle = '@cccch1mneyyyy';
   static const authorXUrl = 'https://x.com/cccch1mneyyyy';
   static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
@@ -52,6 +67,7 @@ abstract final class AppInfo {
 
   /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
   /// handle and name.
-  static const remoteProject = 'liguobao/ds-harness-remote';
+  static const remotePluginPackage = 'ds-harness-remote';
+  static const remoteProject = 'liguobao/$remotePluginPackage';
   static const remoteProjectUrl = 'https://github.com/$remoteProject';
 }

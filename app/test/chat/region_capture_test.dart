@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dsh_app/desktop/platform.dart';
 import 'package:dsh_app/desktop/region_capture.dart';
+import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/attachments.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/widgets/attachments.dart';
@@ -10,6 +11,7 @@ import 'package:dsh_app/ui/chat/widgets/plus_panel.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/harness.dart';
 
@@ -70,6 +72,8 @@ Future<void> _chooseRegionCapture(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('attachment panel', () {
     Future<void> openPanel(
       WidgetTester tester,
@@ -143,7 +147,7 @@ void main() {
 
       await _chooseRegionCapture(tester);
       expect(capture.calls, 1);
-      expect(capture.hint, '拖拽选择截图区域 · Esc 或右键取消');
+      expect(capture.hint, appL10n.chatRegionCaptureHint);
       expect(find.byType(ComposerTray), findsNothing);
 
       pending.complete(bytes);

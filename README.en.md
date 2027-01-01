@@ -2,7 +2,7 @@
   <a href="README.md">简体中文</a> · <b>English</b>
 </p>
 
-> **Personal fork:** [github.com/Escape-from-life/dsh-Go](https://github.com/Escape-from-life/dsh-Go) is a personal fork of [github.com/ccch1mneyyy/dsh-go](https://github.com/ccch1mneyyy/dsh-go). It adds screen-region capture to the composer (Android full-screen overlay/root capture and Windows), per-model request timeouts for slow local models, and points in-app APK update checks and official download links to this fork's GitHub Releases. See [FORK.md](FORK.md) for details. Upstream credits and AGPL-3.0 remain in place.
+> **Personal fork:** [github.com/Escape-from-life/dsh-Go](https://github.com/Escape-from-life/dsh-Go) is a personal fork of [github.com/ccch1mneyyy/dsh-go](https://github.com/ccch1mneyyy/dsh-go), currently based on upstream v2.4.0. It adds screen-region capture to the composer (Android ColorOS fullscreen-task capture/root capture and Windows), per-model request timeouts for slow local models, and points in-app APK update checks and official download links to this fork's GitHub Releases. See [FORK.md](FORK.md) for details. Upstream credits and AGPL-3.0 remain in place.
 
 
 <p align="center">
@@ -56,7 +56,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Escape-from-life/dsh-Go/releases/latest"><img alt="Download from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;
+  <a href="https://github.com/Escape-from-life/dsh-Go/releases/latest"><img alt="Download from GitHub Releases" src="https://img.shields.io/badge/GitHub%20Releases-Download-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>
 </p>
 
 <p align="center">
@@ -189,7 +189,8 @@ See the [user guide](docs/guide/README.md) ([HarmonyOS guide](docs/guide/harmony
 
 ## Install
 
-- **Android** (8.0 / API 26+): download the `arm64` APK from [GitHub Releases](https://github.com/Escape-from-life/dsh-Go/releases/latest). Supports in-app updates (distributed via APK sideloading, not Google Play).
+- **Android** (8.0 / API 26+): download the `arm64` APK from [GitHub Releases](https://github.com/Escape-from-life/dsh-Go/releases/latest). Supports in-app updates (distributed via APK sideloading, not Google Play). The APK requires Android with `arm64-v8a` support. Devices running a 32-bit-only `armeabi-v7a` system cannot install it.
+  - If the installer reports `PackageInfo is null`, check for Android 8.0 or later and `arm64-v8a` support. Compare the file size with the release APK and download it again if incomplete. If installation still fails, report the phone model, OS version, APK filename and an error screenshot. Keep the previous installation to preserve local data.
 - **iOS** (15.0+): download `*-ios-unsigned.ipa` from [GitHub Releases](https://github.com/Escape-from-life/dsh-Go/releases/latest) and sign it with your own team/certificate, or build on a Mac via [app/ios/README.md](app/ios/README.md).
 - **HarmonyOS** (7.0 / API 26+): download `*-ohos-unsigned.hap` from [GitHub Releases](https://github.com/Escape-from-life/dsh-Go/releases/latest) and sideload with a signing profile; see the [first-device guide](docs/design/harmonyos/first-device.md) and [app/ohos/README.md](app/ohos/README.md).
 

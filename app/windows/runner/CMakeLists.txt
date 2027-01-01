@@ -16,6 +16,7 @@ add_executable(${BINARY_NAME} WIN32
   "windows_capture_image.cpp"
   "windows_clipboard.cpp"
   "windows_drop.cpp"
+  "windows_dsh_web.cpp"
   "windows_installer.cpp"
   "windows_screen_capture.cpp"
   "windows_tray.cpp"
@@ -27,6 +28,7 @@ add_executable(${BINARY_NAME} WIN32
 # Apply the standard set of build settings. This can be removed for applications
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
+include(webview2.cmake)
 
 # Add preprocessor definitions for the build version.
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION=\"${FLUTTER_VERSION}\"")
